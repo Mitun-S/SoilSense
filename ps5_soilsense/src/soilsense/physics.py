@@ -14,7 +14,7 @@ import pandas as pd
 import pvlib
 
 from . import soiling, weather
-from .config import cfg, offline, read_parquet_cache, weather_cache, write_parquet_atomic
+from .config import PKG_ROOT, cfg, offline, read_parquet_cache, weather_cache, write_parquet_atomic
 from .geo import Town, town
 
 # Report §3.1: Bhubaneswar clean-panel kWh/kWp/day (2019-2024, NASA POWER) used only when offline.
@@ -175,6 +175,13 @@ def window_sums(daily: pd.DataFrame, starts: pd.Series, ends: pd.Series, cols: l
     return pd.DataFrame(vals, columns=cols, index=starts.index)
 
 
+@lru_cache(maxsize=1)
+def _shipped_climatology() -> dict:
+    """Monthly output per kW for the calculator towns, worked out by this module from public weather."""
+    f = PKG_ROOT / "demo" / "climatology.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
 def monthly_climatology(town_key: str, years: tuple[int, int] | None = None) -> pd.DataFrame:
     """Monthly kWh/kWp P10/P50/P90 across weather years (for the household calculator)."""
     y0, y1 = years or tuple(cfg()["weather"]["climatology_years"])
@@ -182,6 +189,9 @@ def monthly_climatology(town_key: str, years: tuple[int, int] | None = None) -> 
     cached = read_parquet_cache(f)
     if cached is not None:
         return cached
+    shipped = _shipped_climatology().get(f"{town_key}_{y0}_{y1}_{physics_tag()}")
+    if shipped:                              # so the app opens at once, without downloading 15 years of weather
+        return pd.DataFrame(shipped, index=pd.RangeIndex(1, 13, name="month"))
     try:
         d = town_daily(town_key, f"{y0}-01-01", f"{y1}-12-31")
         m = d.resample("MS").agg({"ac_clean": "sum", "ac_soiled": "sum", "rain_mm": "sum", "poa": "sum"})

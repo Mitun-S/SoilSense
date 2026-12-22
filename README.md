@@ -1,31 +1,119 @@
-# SoilSense
+<h1 align="center">SoilSense</h1>
+<p align="center"><b>What will solar really make, save and earn on this roof?</b><br>
+An honest answer for Odisha homes, worked out from electricity bills and the weather.</p>
+<p align="center">Team CodersnextDoor · 215N-GHF0 · Odisha Energy Innovation Hackathon 2027 · Problem 5, Rooftop Solar Adoption</p>
 
-**Odisha Energy Innovation Hackathon 2027 · Team CodersnextDoor (215N-GHF0)**
+![The home calculator](ps5_soilsense/docs/img/home.png)
 
-Problem 5: **Rooftop Solar Adoption Acceleration Platform**
+## The problem, in four lines
 
-SoilSense recovers each home's hidden solar generation from its own electricity bills and weather
-physics. It then tells a family what a rooftop system will really save, with an honest range, and
-names the size that leaves the family best off under Odisha's 90% net-metering cap.
+- Families are told that every kilowatt of solar makes **4 units a day**. In Bhubaneswar in July that is **51% too high**.
+- Odisha credits solar only up to **90% of a year's use**. Units beyond that earn nothing, so a system that is too big wastes money.
+- A net-metering bill shows units imported and exported. It **never shows what the panels made**, so nobody can check the promise.
+- SoilSense works out that missing number, with a range, and turns it into one piece of advice: which size to buy.
 
+## Open the app
+
+You need Windows, macOS or Linux and an internet connection the first time. You do not need Python or any data.
+
+| Step | Windows | macOS or Linux |
+|---|---|---|
+| 1 | On this page: **Code → Download ZIP**, then right-click the ZIP → **Extract All** | Download and unzip, or `git clone` |
+| 2 | Open the folder and double-click **`START_APP.bat`** | In a terminal in the folder: `sh start_app.sh` |
+| 3 | Wait. The first start sets everything up, usually in a few minutes. After that it opens in seconds | same |
+| 4 | Your browser opens **http://localhost:8501** | same |
+| 5 | To stop, close the black window | Press Ctrl+C |
+
+If Windows shows "Windows protected your PC", choose **More info → Run anyway**. If the browser does not open, type the address yourself. If setup stops halfway, run it again; it carries on.
+
+> A fresh copy shows **simulated homes**, and says so at the top. The weather, tariff and subsidy are real. Results on the challenge bills appear only on the team's machines, because the data may not leave them.
+
+## Use it, step by step
+
+### 1. My home: which size should I buy?
+
+1. Choose the **nearest town**.
+2. Enter the **units you use in a month**, or switch to **Energy charge (₹)** and type that line from your bill.
+3. Enter the **roof area without shade**. The advice never exceeds what fits.
+4. Read the dark box: the size to buy, and why the next one up is not worth it.
+5. Look at the chart. The band is where output should fall eight times out of ten. The dashed line is the usual promise.
+
+Below that, every size is compared side by side, with cleaning advice by month and a one-page PDF to carry to a PM Surya Ghar application.
+
+![Every size compared](ps5_soilsense/docs/img/compare.png)
+
+### 2. Solar desk: for the DISCOM
+
+**Fault alerts.** Pick a home on the left. Green bars are normal bills; red ones are more than 25% below what this home should make in that weather. Two in a row means a phone call.
+
+![Fault alerts](ps5_soilsense/docs/img/alerts.png)
+
+**Export next month.** How many units rooftop homes should send to the grid, by division or sub-division, with low and high ends.
+
+![Export next month](ps5_soilsense/docs/img/export.png)
+
+**How divisions perform.** Metered output against what the weather allows. Where the lines overlap, the difference may be chance.
+
+![How divisions perform](ps5_soilsense/docs/img/divisions.png)
+
+**Who to approach.** Which levels of use gain most, so a campaign can start there.
+
+![Who to approach](ps5_soilsense/docs/img/approach.png)
+
+### 3. How well it works
+
+Scores on homes the model never saw, each simpler model it was compared with, and every promise from our Stage 1 report marked *Met* or *Missed*.
+
+![How well it works](ps5_soilsense/docs/img/results.png)
+
+### 4. Limits and data
+
+What the tool must not be used for, what we are unsure of, and how data is handled.
+
+## How it works
+
+```mermaid
+flowchart LR
+  B[Monthly bills<br/>import, export, dates] --> C[Audit and clean<br/>exact bill days, install date, capacity]
+  W[NASA POWER<br/>hourly weather, 24 towns] --> P[Solar physics<br/>sun, heat, dust, inverter]
+  P --> E[Units each kW<br/>should have made]
+  C --> E
+  E --> Y[Bayesian calibration<br/>level of each division]
+  Y --> M[Bill inversion<br/>units really made]
+  C --> M
+  M --> R[Ranges<br/>8 bills in 10]
+  T[OERC tariff, 90% cap<br/>PM Surya Ghar, Odisha subsidy] --> S[Savings, payback,<br/>best size]
+  R --> S
+  S --> A1[Home calculator]
+  R --> A2[Solar desk]
 ```
-weather (NASA POWER) ─► physics per bill (pvlib) ─► Bayesian calibration (NumPyro)
-bills (import, export) ─► before/after self-use ──► bill inversion (LightGBM, physics-bounded)
-                                                    ─► conformal P10-P90 ─► savings, payback, right size
-```
 
-## Repository layout
+| Step | What happens | Why |
+|---|---|---|
+| 1. Audit | Counts and shares are checked against eight questions about the bills | The answers switch the cleaning rules, so nobody needs to read rows |
+| 2. Clean | Bills are matched to their exact days; missing capacity is worked out | A 45-day bill compared with a 30-day month would look like a fault |
+| 3. Physics | Hay–Davies sky, reflection, Faiman cell heat, PVWatts, Kimber dust | A few months of bills cannot teach a model the monsoon |
+| 4. Calibrate | NumPyro (NUTS) learns each division's level and the share used at home | Small divisions borrow strength from the others |
+| 5. Invert | LightGBM estimates units made, kept between units exported and a cloudless sky | No estimate can break physics |
+| 6. Range | Quantiles widened by conformal calibration, circle by circle | "8 in 10" is tested on unseen bills, not assumed |
+| 7. Decide | Bills are reworked on the OERC slabs and subsidies | The answer a family needs is in rupees |
 
-| Folder | What is in it |
-|---|---|
-| `ps5_soilsense/src/soilsense/` | the package: data contract, cleaning, weather, physics, soiling, models, evaluation, economics |
-| `ps5_soilsense/config/` | every setting and every tariff number, each with its source |
-| `ps5_soilsense/tests/` | tests that run on the synthetic twin (no challenge data) |
-| `ps5_soilsense/scripts/` | data download and the status-only runner for the challenge data |
-| `ps5_soilsense/docs/` | architecture, validation, model card, video script |
-| `tools/` | the leak guard (pre-commit hook and CI) |
+One line of arithmetic ties it together: **units used = imported − exported + made**. Solve one unknown and the other follows.
 
-## Install (Windows, PowerShell)
+More detail: [architecture](ps5_soilsense/docs/ARCHITECTURE.md) · [how we tested it](ps5_soilsense/docs/VALIDATION.md) · [model card](ps5_soilsense/docs/MODEL_CARD.md)
+
+## Why the results can be trusted
+
+- **165 homes were locked away** before any model was trained. Each time they are scored is logged, with the reason.
+- Every fold is **split by home**, so a home never helps to predict itself.
+- It is also tested on **divisions it never saw** and on **the next three months**.
+- Physics matches hand calculations, and is within 4% of PVGIS on the same sunlight.
+- The savings engine reproduces every cell of the table in our Stage 1 report.
+- A stronger model may replace the first only by a **rule fixed in advance**, on training homes alone.
+
+## Run the full pipeline
+
+For developers. Needs about 4 GB of free disk space.
 
 ```powershell
 python -m pip install uv
@@ -33,89 +121,59 @@ python -m uv venv --python 3.12 .venv
 python -m uv pip install --python .venv\Scripts\python.exe -r ps5_soilsense\requirements.txt
 python -m uv pip install --python .venv\Scripts\python.exe -e ps5_soilsense
 .\tools\install_hooks.ps1
-```
 
-Linux/macOS: the same with `.venv/bin/python`.
-
-## Run
-
-```powershell
 cd ps5_soilsense
-.\run_all.ps1 -Synthetic        # the synthetic twin: anyone can run this
-.\run_all.ps1                   # the challenge data (team machines only)
+.\run_all.ps1 -Synthetic -Fast    # quick check on simulated homes
+.\run_all.ps1 -Synthetic          # the full run on simulated homes, about an hour
+.\run_all.ps1                     # challenge data, team machines only
 ```
 
-`run_all.ps1` caches public weather, runs the tests, runs the pipeline and prints the business case.
-The pipeline steps, in order:
+`run_all.ps1` fetches public weather, runs the tests, trains and scores the model, compares the second model, runs the harder tests and prints the business case. On the challenge data it goes through `scripts/safe_run.py`, which prints only OK or FAILED.
 
-1. **Audit.** The data is checked against eight hypotheses (aggregates only). The answers set the cleaning branches.
-2. **Physics checks.** L0 tests every equation against its exact formula. L1 tests the soiling models. L2 runs our chain against PVGIS on identical sunlight. L3 is weather quality control.
-3. **Cleaning.** Bill windows, installation timing, capacity, and the physics over each bill's exact days.
-4. **Training.** The install gate, Bayesian calibration (NUTS; if R-hat, ESS, divergences or E-BFMI fail, its
-   outputs are dropped from the model and the report says so), boosting with an Optuna search (fixed trial
-   count, pruned per fold), and conformal bands by circle.
-5. **Validation.** The validation homes are scored once; a second look must be forced and is recorded.
-   The ladder M0 to M3 and drop-one-group checks get 90% intervals from a bootstrap over whole homes.
-   Underperformance alerts compare each bill with what the weather says the panels should have made.
-6. **Test estimates.** These stay on the machine. The app gets aggregates only.
+### Where each number in the technical note comes from
 
-Before the one real validation run, rehearse: `python scripts\safe_run.py pipeline --rehearse` scores
-held-back training homes instead, so a problem with new data shows up without using the sealed split.
+| Number | File |
+|---|---|
+| Error on sealed homes, model by model, coverage, size advice | `reports/<mode>/metrics.json` → `validation` |
+| 90% intervals and paired comparisons | `metrics.json` → `validation.bootstrap` |
+| Second model against the first | `reports/<mode>/challenge.json` |
+| New division, next three months, dust, rupee error | `reports/<mode>/deep_checks.json` |
+| Physics checks, thumb-rule error by month, sensitivity | `reports/physics_checks.json` |
+| Household savings table | `pytest tests/test_economics.py -v` |
+| ROI, IRR, payback, downside cases | `python -m soilsense.business` |
 
-## Open the app
+Seed 2027, pinned versions, a fixed number of search trials: two runs give the same metrics.
 
-```powershell
-cd ps5_soilsense
-..\.venv\Scripts\python.exe -m streamlit run app/main.py
-```
-
-- **My home:** the household calculator. Size, savings, payback, cleaning advice and a one-page PDF.
-- **Solar desk:** fault alerts, next month's export and how each division performs.
-- **How well it works:** scores on the held-out homes and what we promised in Stage 1.
-- **Limits and data:** the model card.
-
-It shows the challenge results when this machine has them, otherwise the synthetic twin. To force the twin,
-set `$env:SOILSENSE_APP_MODE = "synthetic"`. Fault alerts always use simulated homes.
-
-## Build the deck and the note
-
-After a pipeline run, from `ps5_soilsense` (needs PowerPoint for the deck's PDF):
+### Build the deck and the note
 
 ```powershell
-python scripts\safe_run.py deck      # build\CodersnextDoor_Stage2_P5.pdf
+python scripts\safe_run.py deck      # build\CodersnextDoor_Stage2_P5.pdf, needs PowerPoint
 python scripts\safe_run.py note      # build\CodersnextDoor_Stage2_Technical_Note.pdf
 ```
 
-Both read `reports/real/metrics.json` through `src/soilsense/facts.py`, so they always show the same
-numbers, and a missed target is printed as missed. Add `--synthetic` to the build scripts to see the
-layout without the challenge data.
+Both read their numbers through `src/soilsense/facts.py`, so they always agree with the app, and a missed target is printed as missed.
 
-## Reproduce the numbers in the technical note
+## What is where
 
-| Number in the note | Where it comes from |
+| Folder | What is in it |
 |---|---|
-| Held-out error, ablation M0-M4, coverage, sizing agreement | `reports/<mode>/metrics.json` → `validation` |
-| 90% intervals and paired comparisons | `metrics.json` → `validation.bootstrap` |
-| Alert precision and recall (synthetic faults only) | `metrics.json` → `validation.alerts` |
-| Physics checks L0-L3, thumb-rule error by month | `reports/physics_checks.json` |
-| Second model against the first, on training homes | `reports/<mode>/challenge.json` |
-| New division, last three months, dust, rupee error | `reports/<mode>/deep_checks.json` |
-| Business case: ROI, IRR, payback, downside | `python -m soilsense.business` |
-| Household savings table (report §11, all nine cells) | `pytest tests/test_economics.py -v` |
-
-Seed 2027, pinned versions (`requirements.txt`), deterministic LightGBM. Two runs give the same metrics.
+| `START_APP.bat`, `start_app.sh` | one-click start |
+| `ps5_soilsense/app/` | the app |
+| `ps5_soilsense/src/soilsense/` | cleaning, weather, physics, models, evaluation, savings |
+| `ps5_soilsense/config/` | every setting, and every tariff and subsidy figure with its source and date |
+| `ps5_soilsense/demo/` | simulated results and public weather, so a fresh copy opens at once |
+| `ps5_soilsense/tests/` | tests, all on simulated homes |
+| `ps5_soilsense/docs/` | architecture, validation, model card, screenshots |
+| `tools/` | the guard that keeps data out of the repository |
 
 ## Data rules we follow
 
-- Challenge data lives outside the repository (`SOILSENSE_DATA`) and is never committed.
-  `.gitignore`, a pre-commit hook and CI (`tools/leak_guard.py`) block data files, consumer ids and keys.
-- Nothing from the challenge data is sent to any outside service. Only town coordinates go to
-  NASA POWER and PVGIS.
-- `scripts/safe_run.py` runs a step on the challenge data and prints only OK or FAILED. The full log
-  stays on the machine.
-- Figures and the app use aggregates over at least 20 bills or 5 homes. Consumer ids are never shown.
+- Challenge data lives outside the repository and is never committed. `.gitignore`, a pre-commit hook and CI all block data files, consumer numbers and keys.
+- No bill leaves the team's machines. Only town coordinates go to NASA POWER and PVGIS.
+- The app shows groups of at least five homes. What a household types is not stored.
+- Optional: live PM2.5 for the dust what-if needs a `DATA_GOV_IN_KEY` in a `.env` file, which git ignores.
 
-## Optional
+## Team
 
-Live PM2.5 for the soiling what-if: put `DATA_GOV_IN_KEY=...` in a `.env` file. That file is ignored
-by git and refused by the leak guard. Without a key, configured PM scenarios are used.
+Mitun S (lead, physics) · Arjhun V K (machine learning) · Darshan Seenivasakumar (data) · Nithin S (app) · Gururajan Giridharan (research and business case)
+Sri Krishna College of Engineering & Technology

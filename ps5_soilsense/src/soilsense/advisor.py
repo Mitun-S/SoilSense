@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import statistics
 from pathlib import Path
 
@@ -12,6 +13,21 @@ from . import geo, physics, soiling
 from .config import PKG_ROOT, RunPaths, locations
 
 SQFT_PER_KW = 100          # about 10 m2 of shade-free roof for each kW
+
+
+def seed_demo() -> None:
+    """On a fresh copy, put the shipped simulated results where the app looks for them. Never overwrites a real run."""
+    demo, paths = PKG_ROOT / "demo", RunPaths("synthetic")
+    if (paths.app / "summary.json").exists() or not (demo / "metrics.json").exists():
+        return
+    paths.ensure()
+    for src, dst in (("metrics.json", paths.app / "summary.json"), ("metrics.json", paths.reports / "metrics.json"),
+                     ("challenge.json", paths.reports / "challenge.json"), ("deep_checks.json", paths.reports / "deep_checks.json"),
+                     ("physics_checks.json", paths.reports.parent / "physics_checks.json"),
+                     ("demo_alerts.json", PKG_ROOT / "artifacts" / "demo" / "demo_alerts.json")):
+        if not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(demo / src, dst)
 
 
 def app_mode() -> str:

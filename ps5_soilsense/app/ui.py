@@ -19,6 +19,7 @@ h1 {font-family: Cambria, Georgia, serif; letter-spacing: -0.01em;}
 
 
 def header() -> None:
+    advisor.seed_demo()
     st.html(CSS)
     if advisor.app_mode() == "synthetic":
         st.caption(":orange[**Demo on simulated homes.** Weather, tariff and subsidy are real; the bills are not.]")

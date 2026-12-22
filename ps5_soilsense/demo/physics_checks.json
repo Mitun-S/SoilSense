@@ -1,0 +1,317 @@
+{
+  "physics_tag": "a34ffce5",
+  "L0": {
+    "checks": {
+      "pvwatts_dc_G1000_T25": {
+        "value": 1000.0,
+        "expected": 1000.0,
+        "passed": true
+      },
+      "pvwatts_dc_G800_T45": {
+        "value": 740.8,
+        "expected": 740.8,
+        "passed": true
+      },
+      "pvwatts_dc_G300_T10": {
+        "value": 316.65,
+        "expected": 316.65,
+        "passed": true
+      },
+      "inverter_at_rating": {
+        "value": 909.090909,
+        "expected": 909.090909,
+        "passed": true
+      },
+      "inverter_clips_above_rating": {
+        "value": 909.090909,
+        "expected": 909.090909,
+        "passed": true
+      },
+      "inverter_half_load": {
+        "value": 455.583122,
+        "expected": 455.583122,
+        "passed": true
+      },
+      "faiman": {
+        "value": 53.267839,
+        "expected": 53.267839,
+        "passed": true
+      },
+      "iam_ashrae_60deg": {
+        "value": 0.95,
+        "expected": 0.95,
+        "passed": true
+      },
+      "iam_diffuse_marion": {
+        "value": {
+          "sky": 0.9596,
+          "horizon": 0.8329,
+          "ground": 0.7198
+        },
+        "passed": true
+      },
+      "chain_at_stc_after_losses": {
+        "value": 842.5545,
+        "expected": 842.5545,
+        "passed": true
+      }
+    },
+    "passed": true
+  },
+  "L1": {
+    "checks": {
+      "kimber_closed_form_max_abs_error": {
+        "value": 1.2628786905111156e-14,
+        "passed": true
+      },
+      "kimber_clean_period_days": {
+        "value": 14.92,
+        "expected_at_least": 14,
+        "passed": true
+      },
+      "kimber_reset_after_rain": {
+        "value": 0.0,
+        "passed": true
+      },
+      "kimber_capped": {
+        "value": 0.3,
+        "expected": 0.3,
+        "passed": true
+      },
+      "hsu_ratio_in_bounds": {
+        "value": [
+          0.8621,
+          1.0
+        ],
+        "passed": true
+      },
+      "cleaning_interval_is_minimum": {
+        "value": 18.28,
+        "numeric": 18.284,
+        "passed": true
+      }
+    },
+    "passed": true
+  },
+  "L2": {
+    "same_sunlight_chain_check": {
+      "bhubaneswar": {
+        "town": "bhubaneswar",
+        "year": 2020,
+        "poa_kwh_m2": 1876.1,
+        "ours_kwh_per_kwp": 1414.7,
+        "pvgis_kwh_per_kwp": 1360.2,
+        "difference": 0.0401,
+        "passed": true
+      },
+      "paradeep": {
+        "town": "paradeep",
+        "year": 2020,
+        "poa_kwh_m2": 1929.2,
+        "ours_kwh_per_kwp": 1480.1,
+        "pvgis_kwh_per_kwp": 1426.3,
+        "difference": 0.0377,
+        "passed": true
+      },
+      "angul": {
+        "town": "angul",
+        "year": 2020,
+        "poa_kwh_m2": 1842.3,
+        "ours_kwh_per_kwp": 1376.5,
+        "pvgis_kwh_per_kwp": 1324.1,
+        "difference": 0.0396,
+        "passed": true
+      }
+    },
+    "annual_comparison": {
+      "bhubaneswar": {
+        "years": "2010-2024",
+        "ours_kwh_per_kwp": 1292.9,
+        "ours_poa_kwh_m2": 1714.4,
+        "ours_pr": 0.7542,
+        "pvgis_kwh_per_kwp": 1401.8,
+        "pvgis_poa_kwh_m2": 1928.8,
+        "pvgis_pr": 0.7268,
+        "pr_difference": 0.0377,
+        "poa_difference": -0.1112,
+        "yield_difference": -0.0777,
+        "yield_within_5pct": false
+      },
+      "paradeep": {
+        "years": "2010-2024",
+        "ours_kwh_per_kwp": 1306.4,
+        "ours_poa_kwh_m2": 1704.9,
+        "ours_pr": 0.7662,
+        "pvgis_kwh_per_kwp": 1459.7,
+        "pvgis_poa_kwh_m2": 1969.2,
+        "pvgis_pr": 0.7412,
+        "pr_difference": 0.0337,
+        "poa_difference": -0.1342,
+        "yield_difference": -0.105,
+        "yield_within_5pct": false
+      },
+      "angul": {
+        "years": "2010-2024",
+        "ours_kwh_per_kwp": 1291.4,
+        "ours_poa_kwh_m2": 1714.6,
+        "ours_pr": 0.7532,
+        "pvgis_kwh_per_kwp": 1371.7,
+        "pvgis_poa_kwh_m2": 1910.0,
+        "pvgis_pr": 0.7182,
+        "pr_difference": 0.0488,
+        "poa_difference": -0.1023,
+        "yield_difference": -0.0585,
+        "yield_within_5pct": false
+      }
+    },
+    "bhubaneswar_inside_stage1_range": true,
+    "stage1_range": [
+      1202.0,
+      1329.0
+    ],
+    "reading": "With identical sunlight our chain matches PVGIS (same_sunlight_chain_check). The remaining annual gap comes from the sunlight source: PVGIS-ERA5 puts more sun on the panel than NASA POWER (poa_difference). We keep NASA POWER because it carries rain and matches the Stage 1 numbers; the gap is stated in the note.",
+    "passed": true
+  },
+  "L3": {
+    "town_periods": 24,
+    "missing_share_max": 0.06783,
+    "ghi_flagged_share_max": 0.0,
+    "residual_missing_share_max": 0.0,
+    "closure_median_range": [
+      0.9214,
+      0.938
+    ],
+    "closure_ok_share": 1.0,
+    "passed": true
+  },
+  "thumb_rule_by_month_bhubaneswar": [
+    {
+      "month": 1,
+      "p10": 3.196,
+      "p50": 3.505,
+      "p90": 3.89,
+      "soiled_p50": 3.326,
+      "thumb_error": 0.1413
+    },
+    {
+      "month": 2,
+      "p10": 3.561,
+      "p50": 4.111,
+      "p90": 4.333,
+      "soiled_p50": 3.751,
+      "thumb_error": -0.027
+    },
+    {
+      "month": 3,
+      "p10": 3.748,
+      "p50": 4.147,
+      "p90": 4.489,
+      "soiled_p50": 3.979,
+      "thumb_error": -0.0355
+    },
+    {
+      "month": 4,
+      "p10": 3.976,
+      "p50": 4.309,
+      "p90": 4.361,
+      "soiled_p50": 4.021,
+      "thumb_error": -0.0716
+    },
+    {
+      "month": 5,
+      "p10": 3.893,
+      "p50": 4.065,
+      "p90": 4.185,
+      "soiled_p50": 4.038,
+      "thumb_error": -0.016
+    },
+    {
+      "month": 6,
+      "p10": 2.897,
+      "p50": 3.197,
+      "p90": 3.351,
+      "soiled_p50": 3.184,
+      "thumb_error": 0.251
+    },
+    {
+      "month": 7,
+      "p10": 2.324,
+      "p50": 2.657,
+      "p90": 3.141,
+      "soiled_p50": 2.657,
+      "thumb_error": 0.5054
+    },
+    {
+      "month": 8,
+      "p10": 2.542,
+      "p50": 2.799,
+      "p90": 3.183,
+      "soiled_p50": 2.799,
+      "thumb_error": 0.4291
+    },
+    {
+      "month": 9,
+      "p10": 2.832,
+      "p50": 3.189,
+      "p90": 3.407,
+      "soiled_p50": 3.189,
+      "thumb_error": 0.2542
+    },
+    {
+      "month": 10,
+      "p10": 3.292,
+      "p50": 3.646,
+      "p90": 3.979,
+      "soiled_p50": 3.646,
+      "thumb_error": 0.097
+    },
+    {
+      "month": 11,
+      "p10": 3.426,
+      "p50": 3.741,
+      "p90": 3.925,
+      "soiled_p50": 3.672,
+      "thumb_error": 0.0692
+    },
+    {
+      "month": 12,
+      "p10": 2.841,
+      "p50": 3.395,
+      "p90": 3.738,
+      "soiled_p50": 3.211,
+      "thumb_error": 0.1781
+    }
+  ],
+  "thumb_rule_summary": {
+    "mean_abs_error": 0.1729,
+    "worst_month": 7,
+    "worst_error": 0.5054
+  },
+  "annual_yield_p50_by_town": {
+    "bhubaneswar": 1299.9,
+    "cuttack": 1300.0,
+    "puri": 1287.5,
+    "paradeep": 1310.4,
+    "kendrapara": 1296.4,
+    "jagatsinghpur": 1296.5,
+    "dhenkanal": 1300.2,
+    "angul": 1299.2,
+    "talcher": 1299.3,
+    "nayagarh": 1303.0,
+    "khurda": 1311.7,
+    "jajpur": 1291.1
+  },
+  "sensitivity": {
+    "town": "bhubaneswar",
+    "years": "2020-2024",
+    "base_kwh_per_kwp": 1246.6,
+    "change": {
+      "Perez sky model": 0.013,
+      "Uniform sky model": -0.0108,
+      "Panels close to a hot roof": -0.05,
+      "10 degree tilt": -0.0111,
+      "Flat panels": -0.0434,
+      "Sun position at hour start": -0.0044
+    }
+  }
+}

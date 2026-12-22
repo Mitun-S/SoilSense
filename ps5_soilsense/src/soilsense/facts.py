@@ -74,6 +74,8 @@ def _layer(v: dict, worse: str, better: str) -> dict:
 def twin_alerts() -> dict:
     """Watch and alert scores on synthetic homes with injected faults that were not used to choose the rule."""
     paths = RunPaths("synthetic")
+    if not (paths.data_dir / "consumer_truth.parquet").exists():      # a fresh copy of the repository: use the shipped scores
+        return json.loads((PKG_ROOT / "demo" / "twin_alerts.json").read_text(encoding="utf-8"))
     warnings.filterwarnings("ignore")
     truth = pd.read_parquet(paths.data_dir / "consumer_truth.parquet")
     d = io.load_all(paths, verbose=False)
