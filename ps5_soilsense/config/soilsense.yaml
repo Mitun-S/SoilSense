@@ -120,3 +120,15 @@ alerts:
   consecutive_bills: 2
   min_reference_bills: 1
   min_install_frac: 0.9
+
+challenger:
+  # A second model, compared with the first on training homes only (nested cross-validation).
+  trials: 100
+  seeds: 5
+  outer_folds: 5
+  parallel_folds: 3        # at the same time; the result does not depend on it
+  # Fixed before the comparison was run on the challenge data. All three must hold, or the first model stays.
+  adopt_if:
+    min_share_of_resamples_better: 0.95
+    coverage: [0.75, 0.85]
+    max_abs_bias: 0.03

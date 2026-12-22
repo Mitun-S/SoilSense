@@ -17,8 +17,9 @@ import pandas as pd
 import pvlib
 import requests
 
-from . import physics, soiling
+from . import physics, soiling, weather
 from .config import PKG_ROOT, cfg, locations, offline, weather_cache
+from .geo import town
 
 TOL = 1e-9
 STAGE1_RANGE_BBSR = (1202.0, 1329.0)   # kWh/kWp/yr, Stage 1 report §3.1
@@ -285,6 +286,34 @@ def thumb_rule_by_month(town_key: str = "bhubaneswar") -> list[dict]:
     return out
 
 
+def sensitivity(town_key: str = "bhubaneswar", years: tuple[int, int] = (2020, 2024)) -> dict:
+    """How much the yearly yield moves when one modelling choice changes (public weather only)."""
+    cache = weather_cache() / f"sensitivity_{town_key}_{years[0]}_{years[1]}_{physics.physics_tag()}.json"
+    if cache.exists():
+        return json.loads(cache.read_text(encoding="utf-8"))
+    t = town(town_key)
+    w = pd.concat([weather.qc(weather.fetch(t.lat, t.lon, f"{y}-01-01", f"{y}-12-31"), t.lat, t.lon)[0] for y in range(years[0], years[1] + 1)])
+    loc, base_tilt = pvlib.location.Location(t.lat, t.lon), physics.tilt_for(t.lat)
+
+    def yearly(tilt=base_tilt, minutes=30, **kw) -> float:
+        when = w.index + pd.Timedelta(minutes=minutes)
+        sp = loc.get_solarposition(when)
+        ac = physics.ac_per_kwp(w["ghi"].fillna(0).to_numpy(), w["dni"].fillna(0).to_numpy(), w["dhi"].fillna(0).to_numpy(),
+                                w["temp_air"].ffill().bfill().to_numpy(), w["wind_speed"].fillna(1.0).to_numpy(), sp["zenith"].to_numpy(),
+                                sp["apparent_zenith"].to_numpy(), sp["azimuth"].to_numpy(),
+                                pvlib.irradiance.get_extra_radiation(when).to_numpy(), tilt, **kw)
+        return float(ac.sum()) / (years[1] - years[0] + 1)
+
+    base = yearly()
+    cases = {"Perez sky model": dict(sky_model="perez"), "Uniform sky model": dict(sky_model="isotropic"),
+             "Panels close to a hot roof": dict(cell_model="sapm_roof"), "10 degree tilt": dict(tilt=10.0), "Flat panels": dict(tilt=0.0),
+             "Sun position at hour start": dict(minutes=0)}
+    out = {"town": town_key, "years": f"{years[0]}-{years[1]}", "base_kwh_per_kwp": round(base, 1),
+           "change": {k: round(yearly(**v) / base - 1, 4) for k, v in cases.items()}}
+    cache.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return out
+
+
 def run() -> dict:
     res = {"physics_tag": physics.physics_tag(), "L0": l0_reference_points(), "L1": l1_soiling()}
     res["L2"] = l2_pvgis()
@@ -295,6 +324,10 @@ def run() -> dict:
                                  "worst_month": int(np.argmax(errs) + 1), "worst_error": round(float(max(errs)), 4)}
     calc = {k: round(float(physics.monthly_climatology(k)["p50"].sum()), 1) for k in locations()["calculator_towns"]}
     res["annual_yield_p50_by_town"] = calc
+    try:
+        res["sensitivity"] = sensitivity()
+    except Exception as ex:   # offline without cached years: the table is left out, the checks above still count
+        res["sensitivity"] = {"skipped": type(ex).__name__}
     out = PKG_ROOT / cfg()["paths"]["reports"] / "physics_checks.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=2), encoding="utf-8")

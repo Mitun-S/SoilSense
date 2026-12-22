@@ -59,13 +59,13 @@ def physics_tag() -> str:
 
 
 def ac_per_kwp(ghi, dni, dhi, temp_air, wind, zenith, app_zenith, azimuth, dni_extra, tilt: float,
-               return_poa: bool = False):
+               return_poa: bool = False, sky_model: str = "haydavies", cell_model: str = "faiman"):
     """AC energy in kWh per kWp for each hour (inputs are hourly means, W/m^2); optionally plane-of-array kWh/m^2."""
     p = cfg()["physics"]
     airmass = pvlib.atmosphere.get_relative_airmass(app_zenith)
     poa = pvlib.irradiance.get_total_irradiance(
         tilt, p["azimuth"], app_zenith, azimuth, dni, ghi, dhi,
-        dni_extra=dni_extra, airmass=airmass, albedo=p["albedo"], model="haydavies",
+        dni_extra=dni_extra, airmass=airmass, albedo=p["albedo"], model=sky_model,
     )
     aoi = pvlib.irradiance.aoi(tilt, p["azimuth"], app_zenith, azimuth)
     iam = pvlib.iam.ashrae(aoi, b=p["iam_b0"])
@@ -75,8 +75,11 @@ def ac_per_kwp(ghi, dni, dhi, temp_air, wind, zenith, app_zenith, azimuth, dni_e
     ground = np.nan_to_num(np.asarray(poa["poa_ground_diffuse"], dtype=float))
     eff = np.clip(beam * np.nan_to_num(np.asarray(iam, dtype=float)) + sky * iam_d["sky"] + ground * iam_d["ground"], 0, None)
     poa_global = np.nan_to_num(np.asarray(poa["poa_global"], dtype=float)).clip(min=0)
-    tcell = pvlib.temperature.faiman(poa_global, np.asarray(temp_air, dtype=float), np.asarray(wind, dtype=float),
-                                     u0=p["faiman_u0"], u1=p["faiman_u1"])
+    ta, ws = np.asarray(temp_air, dtype=float), np.asarray(wind, dtype=float)
+    if cell_model == "sapm_roof":      # glass modules mounted close to a roof (King et al. 2004)
+        tcell = pvlib.temperature.sapm_cell(poa_global, ta, ws, a=-2.98, b=-0.0471, deltaT=1)
+    else:
+        tcell = pvlib.temperature.faiman(poa_global, ta, ws, u0=p["faiman_u0"], u1=p["faiman_u1"])
     pdc0 = 1000.0
     pdc = pvlib.pvsystem.pvwatts_dc(eff, tcell, pdc0, p["gamma_pdc"]) * loss_factor()
     pac = pvlib.inverter.pvwatts(np.clip(pdc, 0, None), inverter_dc_limit_w(pdc0), eta_inv_nom=p["inverter_eta_nom"])

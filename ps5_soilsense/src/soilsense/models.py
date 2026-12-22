@@ -31,7 +31,7 @@ optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 MODEL_NAMES = ["M0_thumb", "M1_physics", "M1b_export_scaled", "M2_boost_bills_only", "M2b_plus_baseline",
                "M2c_plus_physics", "M3a_bayes_inversion", "M3_full"]
-ABLATION_NAMES = ["A_full_minus_baseline"]
+ABLATION_NAMES = ["A_full_minus_baseline", "M3_v1"]      # M3_v1: the first model, when a second one was adopted
 # boosting variants: name -> feature-list switches (physics, bayes, baseline)
 VARIANTS = {
     "M2_boost_bills_only": dict(physics=False, bayes=False, baseline=False),

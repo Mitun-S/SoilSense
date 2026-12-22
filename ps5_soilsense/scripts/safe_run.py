@@ -21,7 +21,8 @@ from pathlib import Path
 PKG = Path(__file__).resolve().parents[1]
 STEPS = {"audit": ["-m", "soilsense.audit"], "pipeline": ["-m", "soilsense.pipeline"],
          "physics": ["-m", "soilsense.validate_physics"],
-         "deck": ["scripts/build_deck.py"], "note": ["scripts/build_note.py"]}
+         "challenge": ["-m", "soilsense.challenger"], "adopt": ["-m", "soilsense.pipeline", "--adopt"],
+         "checks": ["-m", "soilsense.deep_checks"], "deck": ["scripts/build_deck.py"], "note": ["scripts/build_note.py"]}
 FRAME = re.compile(r'File "([^"]*soilsense[^"]*)", line (\d+), in (\w+)')
 EXC = re.compile(r"^([A-Za-z_][\w.]*(?:Error|Exception|Exit|Interrupt|Warning))\b", re.M)
 

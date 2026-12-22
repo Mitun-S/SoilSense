@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import shutil
 import time
 from importlib.metadata import version
 
@@ -87,11 +88,26 @@ def export_forecast(model: SoilSenseModel, frames: list[pd.DataFrame], month: in
             "note": "Sums of per-home P10/P90 (conservative band). Groups under 5 homes suppressed."}
 
 
-def run(mode: str, force_val: bool = False, trials: int | None = None, rehearse: bool = False) -> dict:
+def keep_first(paths: RunPaths) -> None:
+    """Keep the first model's report untouched before a second one is written."""
+    first = paths.reports.with_name(paths.reports.name + "_first")
+    if not first.exists():
+        shutil.copytree(paths.reports, first)
+
+
+def run(mode: str, force_val: bool = False, trials: int | None = None, rehearse: bool = False,
+        adopt: bool = False) -> dict | None:
     """rehearse=True runs every step end to end but scores a held-back slice of TRAIN homes in place of the
     validation split, so a code problem on new data shows up without spending the one look at validation."""
     t0 = time.time()
     paths = RunPaths(mode, tag="rehearsal" if rehearse else "").ensure()
+    if adopt:
+        ch = json.loads((paths.reports / "challenge.json").read_text(encoding="utf-8"))
+        if not ch["adopted"]:
+            print("The second model did not meet the adoption rule. The first model and its score stay; nothing was opened.")
+            return None
+        keep_first(paths)
+        force_val = True
     timings: dict[str, float] = {}
 
     def tick(name: str, t: float) -> None:
@@ -127,7 +143,11 @@ def run(mode: str, force_val: bool = False, trials: int | None = None, rehearse:
 
     t = time.time()
     print("[4/9] training: install gate, Bayesian calibration (NUTS), boosting search, conformal bands")
-    model = SoilSenseModel(n_trials=trials).fit(tr)
+    if adopt:
+        from .challenger import SoilSenseV2  # imported here: it depends on this package's models
+        model = SoilSenseV2(joblib.load(paths.artifacts / "model.joblib"), trials).fit(tr)
+    else:
+        model = SoilSenseModel(n_trials=trials).fit(tr)
     cv = model.cv_report
     print(f"      Bayesian checks passed: {cv['bayes'].get('passed')} | objective: {cv['objective']} "
           f"| CV WAPE (post-install): {cv['cv_wape_M3']:.3f}")
@@ -145,7 +165,8 @@ def run(mode: str, force_val: bool = False, trials: int | None = None, rehearse:
         truth = pd.read_parquet(paths.data_dir / "consumer_truth.parquet")
     val_metrics = evaluate.evaluate(va, pv, truth=truth)
     stamp = ({"times_opened": 0} if rehearse else
-             sealed.record(force=force_val, note=f"pipeline run, mode={mode}"))
+             sealed.record(force=force_val, note="second model, adopted by the rule fixed on training homes" if adopt
+                           else f"pipeline run, mode={mode}"))
     val_metrics["times_validation_opened"] = stamp["times_opened"]
     tick("validate", t)
 
@@ -188,7 +209,7 @@ def run(mode: str, force_val: bool = False, trials: int | None = None, rehearse:
     (paths.app / "season_index.json").write_text(json.dumps({int(k): float(v) for k, v in season.items()}), encoding="utf-8")
     if mode == "synthetic":
         _demo_alerts([va, te], paths)
-    joblib.dump(model, paths.artifacts / "model.joblib")
+    joblib.dump(model, paths.artifacts / ("model_second.joblib" if adopt else "model.joblib"))
     tick("artefacts", t)
 
     t = time.time()
@@ -256,8 +277,10 @@ def cli() -> None:
     ap.add_argument("--trials", type=int, default=None, help="Optuna trials (default from config)")
     ap.add_argument("--rehearse", action="store_true",
                     help="score held-back train homes instead of the validation split (no seal used)")
+    ap.add_argument("--adopt", action="store_true",
+                    help="score the second model, only if soilsense.challenger adopted it on training homes")
     a = ap.parse_args()
-    run("synthetic" if a.synthetic else "real", force_val=a.force_val, trials=a.trials, rehearse=a.rehearse)
+    run("synthetic" if a.synthetic else "real", force_val=a.force_val, trials=a.trials, rehearse=a.rehearse, adopt=a.adopt)
 
 
 if __name__ == "__main__":
