@@ -45,3 +45,10 @@ def test_model_card_opens():
 @pytest.mark.parametrize("name", ["desk.py", "results.py"])
 def test_result_pages_open(name):
     assert not _page(name).exception
+
+
+def test_web_host_files_match_the_originals():
+    root, pkg = APP.parents[1], APP.parent
+    pins = [[x for x in f.read_text().splitlines() if x and not x.startswith("#")] for f in (pkg / "requirements-app.txt", APP / "requirements.txt")]
+    assert pins[0] == pins[1]
+    assert (root / ".streamlit" / "config.toml").read_text() == (pkg / ".streamlit" / "config.toml").read_text()

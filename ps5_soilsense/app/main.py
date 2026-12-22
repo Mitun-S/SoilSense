@@ -8,6 +8,7 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.append(str(Path(__file__).parents[1] / "src"))      # lets a web host run it straight from the repository
 import ui  # noqa: E402
 
 st.set_page_config(page_title="SoilSense", page_icon=str(Path(__file__).parent / "static" / "icon-192.png"), layout="wide")
