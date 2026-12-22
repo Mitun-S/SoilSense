@@ -61,3 +61,6 @@ The generation reading is used only as the training label. It is never an input.
 - `.gitignore`, a pre-commit hook and CI refuse data files, consumer ids, keys and large files.
 - No bill data goes to any outside service. Only town coordinates go to NASA POWER and PVGIS.
 - The app shows aggregates over at least 20 bills or 5 homes, plus synthetic demo homes. Consumer ids are never shown.
+
+## Two models
+The first model learns generation directly. The second learns only the solar a home used itself and adds the exported units back. The second is used only if it met the fixed rule in `docs/VALIDATION.md`; the results page of the app says which one is in use.
