@@ -53,6 +53,7 @@ The generation reading is used only as the training label. It is never an input.
 - **The input groups overlap.** On the synthetic twin, the Bayesian layer lowered error only slightly beyond bills, baseline and physics, and the gain was within noise. We keep it for the division levels and self-use shares it explains, not for accuracy.
 - **Alerts favour precision over recall.** On the twin they raised few false alarms but missed about half of the injected faults within the months available.
 - **Capacity is sometimes unrecorded.** It is then taken from the sanctioned load or inferred from peak export; errors are larger for these homes (reported as a segment).
+- **No accounts yet.** Role-based access and an audit log, promised in Stage 1, are not built. They are needed before the desk shows real homes.
 - **The first bill after installation is partial.** Its error is higher and is reported separately.
 - **Savings follow the tariff order in force.** A tariff or net-metering change (for example, the draft feed-in tariff of 03.08.2026) changes the advice; the settings file carries its version and date.
 

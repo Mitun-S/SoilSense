@@ -76,7 +76,7 @@ Below that, every size is compared side by side, with cleaning advice by month a
 
 ### 3. How well it works
 
-Scores on homes the model never saw, each simpler model it was compared with, and every promise from our Stage 1 report marked *Met* or *Missed*.
+Scores on homes the model never saw, each simpler model it was compared with, and our six accuracy promises from Stage 1 marked *Met* or *Missed*.
 
 ![How well it works](ps5_soilsense/docs/img/results.png)
 
@@ -121,9 +121,30 @@ More detail: [architecture](ps5_soilsense/docs/ARCHITECTURE.md) · [how we teste
 - **165 homes were locked away** before any model was trained. Each time they are scored is logged, with the reason.
 - Every fold is **split by home**, so a home never helps to predict itself.
 - It is also tested on **divisions it never saw** and on **the next three months**.
-- Physics matches hand calculations, and is within 4% of PVGIS on the same sunlight.
+- Physics matches hand calculations, and is about 4% from PVGIS on the same sunlight (our limit was 5%).
 - The savings engine reproduces every cell of the table in our Stage 1 report.
 - A stronger model may replace the first only by a **rule fixed in advance**, on training homes alone.
+
+## What Stage 1 promised, and where it stands
+
+Scores below are for the **simulated** homes in this repository, so anyone can check them. Results on the challenge homes are in the technical note, marked *Met* or *Missed*.
+
+| Promise | Status | Evidence |
+|---|---|---|
+| Halve the thumb rule's monthly error | Met: 8.7% against 72.3% | `demo/metrics.json` |
+| At least 25% better than physics alone, and best in every month | Met: 8.7% against 18.5%, 6 months of 6 | same file |
+| Mean bias within ±3% | Met: −2.1% | same file |
+| 8-in-10 range holds 75–85% of bills | Met: 78.4% | same file |
+| Bayesian sampler converges | Met | same file |
+| Right size: 2 kW, not 3 kW, for a 250-unit home | Met: about ₹12,350 a year, pays back in about 10 months | `tests/test_stage1_promises.py` |
+| Bills reproduced to ±₹1 | **Changed.** The released data has no rupee amounts, so 20 sample bills are checked against a second method | `tests/test_stage1_promises.py` |
+| Fault alert when export stays under P10 for two months | **Changed.** Two bills in a row, each 25% below the home's own earlier level. On simulated homes the alert caught 5 of 12 planted faults, with no false alarms | `demo/twin_alerts.json` |
+| Export forecast by area | Met by division and sub-division. The data does not name feeders | Solar desk page |
+| Summary for a PM Surya Ghar application | Met. Name and consumer number are left blank on purpose | `app/summary_pdf.py` |
+| Dust layer lowers dry-season error | **Not shown.** No simulated solar bill falls in the dry season | `demo/deep_checks.json` |
+| Ranges narrower than weather history alone | **Not measured** as a separate comparison | |
+| Usability test with people outside the team | **Not done yet.** Planned for the pilot | |
+| Role-based access and an audit log | **Not built.** The app has no accounts and shows only groups and simulated homes. Needed before a DISCOM puts real homes in it | |
 
 ## Run the full pipeline
 
@@ -143,6 +164,18 @@ cd ps5_soilsense
 ```
 
 `run_all.ps1` fetches public weather, runs the tests, trains and scores the model, compares the second model, runs the harder tests and prints the business case. On the challenge data it goes through `scripts/safe_run.py`, which prints only OK or FAILED.
+
+### Run only the tests
+
+They use simulated homes, so no challenge data is needed. From `ps5_soilsense`:
+
+```powershell
+..\.venv\Scripts\python.exe -m pytest -q
+..\.venv\Scripts\ruff.exe check .
+..\.venv\Scripts\python.exe ..\tools\leak_guard.py --all
+```
+
+`tests/test_challenger.py` trains models and takes the longest.
 
 ### Where each number in the technical note comes from
 

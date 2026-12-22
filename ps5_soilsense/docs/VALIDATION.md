@@ -31,6 +31,8 @@ If one fails, the first model stays. We made two attempts. The first did not mee
 
 ## What we could not test
 
-- Real bill amounts. The released data has none, so the slab arithmetic is tested by hand.
+- Real bill amounts. The released data has none, so the slab arithmetic is tested by hand, and 20 sample bills are checked against a second method.
 - Real faults. The data does not say which systems failed.
+- The width of our ranges against ranges from weather history alone. The width is recorded (`intervals_M4`), the comparison is not made.
+- People using the calculator. No usability test has been run yet.
 - Homes without solar. None were released, so campaign targeting ranks levels of use.

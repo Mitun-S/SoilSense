@@ -18,7 +18,7 @@ bayes = (summary or {}).get("bayes")
 with left:
     towns = locations()["calculator_towns"]
     town = st.selectbox("Nearest town", towns, format_func=lambda t: t.replace("_", " ").title())
-    how = st.segmented_control("I know my", ["Units a month", "Energy charge (₹)"], default="Units a month")
+    how = st.segmented_control("I know my", ["Units", "Energy charge (₹)"], default="Units")
     if how == "Energy charge (₹)":
         rupees = st.number_input("Energy charge on a usual monthly bill (₹)", 50, 20000, 1135, 50,
                                  help="The energy-charge line only, without the fixed charge and duty.")
