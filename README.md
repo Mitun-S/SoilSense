@@ -12,21 +12,35 @@ An honest answer for Odisha homes, worked out from electricity bills and the wea
 - A net-metering bill shows units imported and exported. It **never shows what the panels made**, so nobody can check the promise.
 - SoilSense works out that missing number, with a range, and turns it into one piece of advice: which size to buy.
 
-## Open the app
+## Open SoilSense
 
-You need Windows, macOS or Linux and an internet connection the first time. You do not need Python or any data.
+Pick whichever suits you. All three open the same app.
+
+### On the web
+
+**https://soilsense-odisha.onrender.com** · any phone or computer, nothing to install.
+
+It is on a free plan that sleeps when nobody uses it, so the first visit can take about a minute. To keep it as an app: in Chrome or Edge choose **menu → Install** (or **Apps → Install this site as an app**); on a phone choose **Add to Home screen**.
+
+### As a Windows app
+
+1. On this page choose **Code → Download ZIP**, then right-click the ZIP → **Extract All**.
+2. Open the folder and double-click **`INSTALL_SOILSENSE.bat`**.
+3. SoilSense appears on the Desktop and in the Start menu with its own icon, and opens in its own window.
+
+### On your own computer, without the website
 
 | Step | Windows | macOS or Linux |
 |---|---|---|
-| 1 | On this page: **Code → Download ZIP**, then right-click the ZIP → **Extract All** | Download and unzip, or `git clone` |
-| 2 | Open the folder and double-click **`START_APP.bat`** | In a terminal in the folder: `sh start_app.sh` |
-| 3 | Wait. The first start sets everything up, usually in a few minutes. After that it opens in seconds | same |
-| 4 | Your browser opens **http://localhost:8501** | same |
+| 1 | Download and extract the ZIP as above | Download and unzip, or `git clone` |
+| 2 | Double-click **`START_APP.bat`** | In a terminal in the folder: `sh start_app.sh` |
+| 3 | The first start sets everything up, usually in a few minutes. Later starts take seconds | same |
+| 4 | SoilSense opens in its own window | It opens in the browser |
 | 5 | To stop, close the black window | Press Ctrl+C |
 
-If Windows shows "Windows protected your PC", choose **More info → Run anyway**. If the browser does not open, type the address yourself. If setup stops halfway, run it again; it carries on.
+You do not need Python or any data. If Windows shows "Windows protected your PC", choose **More info → Run anyway**. If setup stops halfway, run it again; it carries on.
 
-> A fresh copy shows **simulated homes**, and says so at the top. The weather, tariff and subsidy are real. Results on the challenge bills appear only on the team's machines, because the data may not leave them.
+> The website and a fresh copy use real weather, tariff and subsidy rules. The homes behind the solar desk and the scores are **simulated** there, because real bills must stay on the team's machines. The calculator needs no bills at all.
 
 ## Use it, step by step
 
@@ -157,7 +171,8 @@ Both read their numbers through `src/soilsense/facts.py`, so they always agree w
 
 | Folder | What is in it |
 |---|---|
-| `START_APP.bat`, `start_app.sh` | one-click start |
+| `INSTALL_SOILSENSE.bat` | adds SoilSense to the Desktop and Start menu |
+| `START_APP.bat`, `start_app.sh` | runs the app on your own computer |
 | `ps5_soilsense/app/` | the app |
 | `ps5_soilsense/src/soilsense/` | cleaning, weather, physics, models, evaluation, savings |
 | `ps5_soilsense/config/` | every setting, and every tariff and subsidy figure with its source and date |
