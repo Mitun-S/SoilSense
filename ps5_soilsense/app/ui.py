@@ -15,6 +15,10 @@ h1 {font-family: Cambria, Georgia, serif; letter-spacing: -0.01em;}
 .answer .why {color:#CFE6E2; font-size:1.05rem; margin-top:.35rem;}
 [data-testid="stMetricValue"] {font-family:Cambria, Georgia, serif; color:#0F766E; font-size:1.75rem;}
 [data-testid="stMetricLabel"] p {color:#475569; font-size:.95rem;}
+[data-testid="stMetricValue"] div, [data-testid="stMetricLabel"] p, [data-testid="stMetricLabel"] div {white-space:normal; overflow:visible; text-overflow:clip;}
+[data-testid="stToggle"] p, [data-testid="stCheckbox"] p {white-space:normal;}
+@media (max-width:1100px) {[data-testid="stMetricValue"] {font-size:1.35rem;} .answer .big {font-size:1.9rem;}}
+@media (max-width:640px) {.block-container {padding-left:1rem; padding-right:1rem;} h1 {font-size:1.9rem !important;}}
 </style>"""
 
 

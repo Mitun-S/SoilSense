@@ -18,9 +18,9 @@ Pick whichever suits you. All three open the same app.
 
 ### On the web
 
-**https://soilsense-odisha.onrender.com** · any phone or computer, nothing to install.
+**https://soilsense-odisha.streamlit.app** · any phone or computer, nothing to install.
 
-It is on a free plan that sleeps when nobody uses it, so the first visit can take about a minute. To keep it as an app: in Chrome or Edge choose **menu → Install** (or **Apps → Install this site as an app**); on a phone choose **Add to Home screen**.
+It is on a free plan that sleeps when nobody has used it for a while. If it says so, press the wake-up button and wait about a minute. To keep it as an app: in Chrome or Edge choose **menu → Install** (or **Apps → Install this site as an app**); on a phone choose **Add to Home screen**.
 
 ### As a Windows app
 

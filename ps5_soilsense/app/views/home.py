@@ -43,7 +43,8 @@ with right:
     if a["roof_limits"]:
         why = f"Your use could support {a['best_kw']} kW, but this roof fits {rec} kW."
     elif bigger["unpaid_kwh_p50"] > 0:
-        why = (f"{rec + 1} kW would cost {inr(more)} more and save only {inr(extra)} more a year. "
+        gain = f"save only {inr(extra)} more a year" if extra >= 1 else "save nothing more"
+        why = (f"{rec + 1} kW would cost {inr(more)} more and {gain}. "
                f"{bigger['unpaid_kwh_p50']:,.0f} of its units would earn nothing.")
     else:
         why = f"{rec + 1} kW would cost {inr(more)} more and save {inr(extra)} more a year."

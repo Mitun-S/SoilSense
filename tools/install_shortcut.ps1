@@ -1,5 +1,5 @@
 # Adds a SoilSense shortcut that opens the app in its own window. Remove it by deleting the two shortcuts.
-param([string]$Url = "https://soilsense-odisha.onrender.com", [switch]$TestOnly)
+param([string]$Url = "https://soilsense-odisha.streamlit.app", [switch]$TestOnly)
 $ErrorActionPreference = "Stop"
 $home_ = Join-Path $env:USERPROFILE "SoilSense"
 $icon = Join-Path $PSScriptRoot "..\ps5_soilsense\app\static\soilsense.ico"
