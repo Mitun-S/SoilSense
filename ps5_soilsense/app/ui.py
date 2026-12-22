@@ -18,11 +18,17 @@ h1 {font-family: Cambria, Georgia, serif; letter-spacing: -0.01em;}
 </style>"""
 
 
+APP = """<script>(()=>{const h=window.parent.document.head;if(h.querySelector('link[rel=manifest]'))return;
+for(const [r,u] of [['manifest','app/static/manifest.json'],['apple-touch-icon','app/static/icon-192.png']]){const l=document.createElement('link');l.rel=r;l.href='/'+u;h.append(l)}
+const m=document.createElement('meta');m.name='theme-color';m.content='#0B3B3A';h.append(m)})()</script>"""
+
+
 def header() -> None:
     advisor.seed_demo()
     st.html(CSS)
+    st.html(APP, unsafe_allow_javascript=True)      # lets a browser install the page as an app with its own icon
     if advisor.app_mode() == "synthetic":
-        st.caption(":orange[**Demo on simulated homes.** Weather, tariff and subsidy are real; the bills are not.]")
+        st.caption("**Weather, tariff and subsidy are real.** The homes behind the solar desk and the scores are simulated here, because real bills must stay private.")
 
 
 @st.cache_data(show_spinner=False)

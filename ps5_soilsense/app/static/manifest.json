@@ -1,0 +1,23 @@
+{
+ "name": "SoilSense",
+ "short_name": "SoilSense",
+ "description": "What will solar really do on my roof?",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#0B3B3A",
+ "theme_color": "#0B3B3A",
+ "icons": [
+  {
+   "src": "/app/static/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/app/static/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

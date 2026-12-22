@@ -10,7 +10,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).parent))
 import ui  # noqa: E402
 
-st.set_page_config(page_title="SoilSense", page_icon=":material/solar_power:", layout="wide")
+st.set_page_config(page_title="SoilSense", page_icon=str(Path(__file__).parent / "static" / "icon-192.png"), layout="wide")
 ui.header()
 st.navigation([
     st.Page("views/home.py", title="My home", icon=":material/home:", default=True),
