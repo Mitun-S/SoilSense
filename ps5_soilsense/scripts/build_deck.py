@@ -363,9 +363,7 @@ def s06_data(d: Deck):
         d.text(name, x + 0.2, 2.08, w - 0.3, 0.35, 16, ink, True)
         d.text(f"{homes:,} homes · {bills:,} bills", x + 0.2, 2.5, w - 0.3, 0.35, 15, ink)
         x += w + 0.1
-    opened = f["opened"]
-    seal = ("The sealed homes were scored once, after the code was frozen." if opened == 1
-            else f"The sealed homes have been scored {opened} times; each opening is logged.")
+    seal = facts.seal_sentence(f)
     d.text("How we kept it honest", LEFT, 3.45, 5.5, 0.4, 19, INK, True)
     d.text([seal, "Every fold is split by home, so a home never helps to predict itself.",
             "The generation reading is a training label only, never an input.",
@@ -406,14 +404,30 @@ def s08_ranges(d: Deck):
     d.chart(XL_CHART_TYPE.COLUMN_CLUSTERED, 0.45, 1.8, 6.2, 2.75, [r["segment"] for r in seg],
             [("Thumb rule", [r["M0_thumb"] for r in seg]), ("SoilSense", [r["M3_full"] for r in seg])], [AMBER, TEAL], legend=True,
             title="Error by system size", gap=55)
-    circ = [r for r in v["segments"]["circle"] if r["M3_full"] is not None]
-    names = [r["segment"].replace("Electrical Circle", "").replace(",", " ").replace("-", "").strip() for r in circ]
-    d.chart(XL_CHART_TYPE.COLUMN_CLUSTERED, 0.45, 4.6, 6.2, 2.35, [" ".join(n.split()) for n in names],
-            [("Thumb rule", [r["M0_thumb"] for r in circ]), ("SoilSense", [r["M3_full"] for r in circ])], [AMBER, TEAL], title="Error by circle", gap=55)
+    hard = facts.hard_tests(f)
+    if hard:
+        d.text("Harder tests, on training homes", LEFT, 4.62, 6, 0.35, 17, INK, True)
+        d.table([["Error on", "Bills", "SoilSense", "Physics", "Thumb rule"]]
+                + [[h["test"], f"{h['bills']:,}", pct(h["model"]), pct(h["physics"]), pct(h["thumb"])] for h in hard],
+                LEFT, 5.05, [2.6, 0.7, 1.0, 0.85, 1.05], row_h=0.46, size=13)
+        n = f["deep"]["new_division"]
+        d.text(f"New divisions: better than physics alone in {n['beats_physics_in']} of {n['divisions']}, than the thumb rule in {n['beats_thumb_in']}.",
+               LEFT, 6.5, 6.1, 0.3, 12, SLATE)
+    else:
+        circ = [r for r in v["segments"]["circle"] if r["M3_full"] is not None]
+        names = [" ".join(r["segment"].replace("Electrical Circle", "").replace(",", " ").replace("-", "").split()) for r in circ]
+        d.chart(XL_CHART_TYPE.COLUMN_CLUSTERED, 0.45, 4.6, 6.2, 2.35, names,
+                [("Thumb rule", [r["M0_thumb"] for r in circ]), ("SoilSense", [r["M3_full"] for r in circ])], [AMBER, TEAL], title="Error by circle", gap=55)
     h, z = v["home_level"], v["sizing_agreement"]
     x = 7.15
-    d.stat(x, 1.9, 2.6, pct(h["within_10pct_M3"], 0), f"of homes: total since installation within 10% of the meter. Thumb rule: {pct(h['within_10pct_M0'], 0)}.", h=1.2)
-    d.stat(x + 3.0, 1.9, 2.6, pct(z["exact_agreement"], 0), f"of homes: same size advice as the true meter gives. Within 1 kW: {pct(z['within_1kw'], 0)}.", h=1.2)
+    stats = [(pct(h["within_10pct_M3"], 0), f"of homes: total within 10% of the meter. Thumb rule: {pct(h['within_10pct_M0'], 0)}."),
+             (pct(z["exact_agreement"], 0), f"get the size the meter would advise. Within 1 kW: {pct(z['within_1kw'], 0)}.")]
+    if hard:
+        r = f["deep"]["rupees"]
+        stats.append((f"₹{r['model']['median_abs']:.0f}", f"typical error in a month's saving. Thumb rule: ₹{r['thumb']['median_abs']:.0f}."))
+    step = 5.58 / len(stats)
+    for i, (big, small) in enumerate(stats):
+        d.stat(x + i * step, 1.9, step - 0.25, big, small, size=36, h=1.35)
     d.card(x, 4.3, 5.58, 2.5)
     worst = max(seg, key=lambda r: r["M3_full"])
     d.text("Where it is weaker", x + 0.25, 4.48, 5, 0.35, 17, INK, True)
@@ -423,7 +437,7 @@ def s08_ranges(d: Deck):
     other = [r for r in v["segments"]["kwp_source"] if r["segment"] != "recorded"]
     if "recorded" in src and other:
         n = sum(r["rows"] for r in other)
-        lines.append(f"Capacity recorded: {pct(src['recorded'])} error. Capacity we had to work out: {pct(sum(r['M3_full'] * r['rows'] for r in other) / n)}.")
+        lines.append(f"Capacity recorded: {pct(src['recorded'])} error. Worked out by us: {pct(sum(r['M3_full'] * r['rows'] for r in other) / n)}.")
     if first:
         lines.append(f"The first, part-month bill after installation: {pct(first['M3_full'])}.")
     lines.append(f"Range coverage, 90% interval: {pct(f['picp_ci'][0], 0)} to {pct(f['picp_ci'][1], 0)}.")
@@ -448,8 +462,9 @@ def s09_new(d: Deck):
         d.text(b, x + 0.25, 2.88, 3.45, 1.5, 14, SLATE)
         d.text(e, x + 0.25, 4.42, 3.45, 0.9, 14, TEAL, True)
     d.card(LEFT, 5.65, WIDE, 1.15, DEEP)
-    d.text("We also tested our own layers", LEFT + 0.3, 5.8, 3.0, 0.8, 17, WHITE, True, anchor=MSO_ANCHOR.MIDDLE)
-    d.text(facts.bayes_sentence(f), LEFT + 3.5, 5.8, 8.3, 0.85, 15, PALE, anchor=MSO_ANCHOR.MIDDLE)
+    d.text("We tested our own work too", LEFT + 0.3, 5.8, 2.5, 0.8, 17, WHITE, True, anchor=MSO_ANCHOR.MIDDLE)
+    both = [t for t in (facts.challenge_sentence(f), facts.bayes_sentence(f)) if t]
+    d.text(both, LEFT + 3.2, 5.74, 8.7, 1.0, 13 if len(both) > 1 else 15, PALE, anchor=MSO_ANCHOR.MIDDLE, gap=3)
 
 
 def s10_desk(d: Deck):
@@ -546,9 +561,7 @@ def s13_adoption(d: Deck):
 
 
 def s14_trust(d: Deck):
-    seen = {r["month"] for r in d.f["v"]["monthly"]}
-    dry = ("The unseen bills cover few dry-season months, so dust losses are modelled, not yet tested on bills." if len(seen & {11, 12, 1, 2, 3}) < 3
-           else "Dust losses come from published models. We have not yet tested them separately on bills.")
+    dry = facts.dust_sentence(d.f)
     d.slide("Built so that a wrong answer is visible and a person decides", "Security, privacy and responsible AI", dark=True)
     cols = [("Data stays home", ["Bills never leave team machines and never go to an outside service. Only town coordinates do.",
                                  "Automatic checks block data files, consumer numbers and keys from the code repository.",

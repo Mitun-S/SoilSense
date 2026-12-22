@@ -24,6 +24,7 @@ MODEL_LABELS = {
     "M2_boost_bills_only": "Boosting: bill fields",
     "M2b_plus_baseline": "+ use before solar",
     "M2c_plus_physics": "+ physics per bill",
+    "M3_v1": "SoilSense, first model",
     "M3_full": "SoilSense (full)",
 }
 
@@ -89,12 +90,19 @@ def example_home(units: float = 250.0, town: str = "bhubaneswar") -> dict:
     return {"units": units, "town": town.title(), **plan}
 
 
+def _read(path) -> dict | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
 def load(mode: str) -> dict:
     paths = RunPaths(mode)
     m = json.loads((paths.reports / "metrics.json").read_text(encoding="utf-8"))
     p = json.loads((PKG_ROOT / cfg()["paths"]["reports"] / "physics_checks.json").read_text(encoding="utf-8"))
     v, cv, a = m["validation"], m["cv"], m["audit"]
     ab = v["ablation"]
+    adopted = "M3_v1" in ab
+    ch = _read(paths.reports / "challenge.json")
+    before = _read(paths.reports.with_name(paths.reports.name + "_first") / "metrics.json") if adopted else None
     names = [k for k in MODEL_LABELS if k in ab]
     return {
         "mode": mode, "synthetic": mode != "real", "metrics": m, "physics": p, "v": v, "cv": cv, "audit": a,
@@ -105,7 +113,8 @@ def load(mode: str) -> dict:
         "ci": v["bootstrap"]["wape_ci90"]["M3_full"], "picp": v["intervals_M4"]["picp_p10_p90"],
         "picp_ci": v["bootstrap"]["picp_ci90"], "promises": _promises(v, cv),
         "baseline_layer": _layer(v, "M2_boost_bills_only", "M2b_plus_baseline"),
-        "bayes_layer": _layer(v, "M2c_plus_physics", "M3_full"),
+        "bayes_layer": _layer(before["validation"] if before else v, "M2c_plus_physics", "M3_full"),
+        "adopted": adopted, "challenge": ch, "deep": _read(paths.reports / "deep_checks.json"), "sensitivity": p.get("sensitivity") or {},
         "bayes_used": bool(cv.get("bayes_used_in_model")),
         "clipped": (v["physics_bounds"]["clipped_low_share"] or 0) + (v["physics_bounds"]["clipped_high_share"] or 0),
         "thumb": p["thumb_rule_by_month_bhubaneswar"], "thumb_summary": p["thumb_rule_summary"],
@@ -131,3 +140,52 @@ def baseline_sentence(f: dict) -> str:
     b = f["baseline_layer"]
     verb = "cuts" if b["to"] < b["from"] else "does not cut"
     return f"On unseen homes, adding it {verb} error: {pct(b['from'])} without, {pct(b['to'])} with."
+
+
+def seal_sentence(f: dict) -> str:
+    n = f["opened"]
+    if n == 1:
+        return "The sealed homes were scored once, after the code was frozen."
+    if n == 2 and f["adopted"]:
+        return "The sealed homes were scored twice: once for each model, the second only after it had won on training homes."
+    return f"The sealed homes have been scored {n} times; each opening is logged."
+
+
+def challenge_sentence(f: dict) -> str:
+    """The second model: what it was, how it did on training homes, and what the fixed rule decided."""
+    c = f["challenge"]
+    if not c:
+        return ""
+    a, b, share = pct(c["first_wape"]), pct(c["second_wape"]), pct(c["share_of_resamples_better"], 0)
+    if c["adopted"]:
+        end = f" On the sealed homes: {pct(f['wape']['M3_v1'])} for the first, {pct(f['wape']['M3_full'])} for the second." if f["adopted"] else ""
+        return f"A second model that learns only the solar used at home cut error on training homes from {a} to {b}, better in {share} of resamples, so it replaced the first.{end}"
+    k = c["checks"]
+    why = [t for t, ok in (("the gain was not certain enough", k["lower_error"]), ("its ranges were off target", k["coverage"]),
+                           ("its bias was above 3%", k["bias"])) if not ok]
+    return f"We trained a second, larger model. On training homes it scored {b} against {a} for the first, but {' and '.join(why)}, so by our fixed rule we kept the first."
+
+
+def hard_tests(f: dict) -> list[dict]:
+    """Rows for the harder tests, all on training homes."""
+    d, rows = f["deep"], []
+    if not d:
+        return rows
+    n = d["new_division"]
+    rows.append({"test": "A division never seen before", "detail": f"{n['divisions']} divisions, left out one at a time", **n["pooled"]})
+    t = d["ahead_in_time"]
+    if "skipped" not in t:
+        rows.append({"test": "The next three months", "detail": "fitted on earlier bills only", **t})
+    return rows
+
+
+def dust_sentence(f: dict) -> str:
+    d = (f["deep"] or {}).get("dust")
+    if not d:
+        return "Dust losses come from published models. We have not yet tested them separately on bills."
+    on, off = d["on_off"]["with"], d["on_off"]["without"]
+    if d["verdict"] == "cannot tell":
+        return (f"Only {d['dry_season_bills']} solar bills fall in the dry season, too few to test the dust layer. "
+                f"Over all bills, error is {pct(on['model'])} with it and {pct(off['model'])} without.")
+    word = {"helps": "lowers", "hurts": "raises"}.get(d["verdict"], "does not clearly change")
+    return f"The dust layer {word} dry-season error: {pct(on['model_dry'])} with it, {pct(off['model_dry'])} without ({d['dry_season_bills']} bills)."

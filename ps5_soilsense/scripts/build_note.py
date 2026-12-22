@@ -98,8 +98,7 @@ def ps5(st: dict, f: dict) -> list:
         p(f"<b>Money.</b> Bills are recomputed on the OERC FY2026-27 slabs with yearly settlement, the 90% credit cap and both subsidies. For a 250-unit home in Bhubaneswar "
           f"(clean panels, 2010–2024 weather), 2 kW saves {inr(s2['savings_inr']['p50'])} a year for {inr(s2['net_cost'])} net; 3 kW saves {inr(s3['savings_inr']['p50'])} for {inr(s3['net_cost'])}."),
         hd("3. Results on the sealed homes"),
-        p(("The validation homes were scored once, after the code was frozen. " if f["opened"] == 1 else f"The validation homes have been scored {f['opened']} times; each opening is logged. ")
-          + f"Before that we rehearsed on held-back training homes. Scores cover {v['post_install_rows']:,} bills after installation."),
+        p(facts.seal_sentence(f) + " " + f"Before that we rehearsed on held-back training homes. Scores cover {v['post_install_rows']:,} bills after installation."),
     ]
     ladder = [["Model", "WAPE", "90% interval"]] + [
         [facts.MODEL_LABELS[k], pct(f["wape"][k]), "{} to {}".format(*(pct(x) for x in v["bootstrap"]["wape_ci90"][k]))] for k in facts.MODEL_LABELS if k in f["wape"]]
@@ -121,6 +120,18 @@ def ps5(st: dict, f: dict) -> list:
     ]
     out += text[:2]
     text = text[2:]
+    hard = facts.hard_tests(f)
+    if f["challenge"]:
+        out.append(p("<b>A second model.</b> " + facts.challenge_sentence(f) + f" The comparison refitted everything inside 5 folds of training homes, with {f['challenge']['trials']} "
+                     "trials in each. The rule was fixed and committed before the run: better in at least 95% of resamples, coverage 75–85%, bias within ±3%."))
+    if hard:
+        r, n = f["deep"]["rupees"], f["deep"]["new_division"]
+        out += [p("<b>Harder tests, on training homes.</b>"),
+                table(st, [["Error on", "How", "Bills", "SoilSense", "Physics", "Thumb rule"]] + [[h["test"], h["detail"], f"{h['bills']:,}", pct(h["model"]), pct(h["physics"]), pct(h["thumb"])]
+                                                                                             for h in hard], [48, 55, 15, 19, 17, 19.7]), Spacer(1, 4),
+                p(f"SoilSense beats physics alone in {n['beats_physics_in']} of {n['divisions']} unseen divisions and the thumb rule in {n['beats_thumb_in']}. <b>In rupees,</b> the saving we work out "
+                  f"for a month is typically within ₹{r['model']['median_abs']:.0f} of the metered one (physics ₹{r['physics']['median_abs']:.0f}, thumb rule ₹{r['thumb']['median_abs']:.0f}). "
+                  f"<b>Dust.</b> {facts.dust_sentence(f)}")]
     if fig.exists():
         w = 84 * mm
         img = Image(str(fig))
@@ -135,11 +146,14 @@ def ps5(st: dict, f: dict) -> list:
         li("<b>Equations.</b> DC, inverter, cell temperature and reflection formulas match hand calculations; the dust model matches its closed form."),
         li(f"<b>Outside reference.</b> On identical sunlight our chain is within {pct(max(f['l2']))} of PVGIS in three towns. NASA POWER gives 10–13% less sunlight there than PVGIS does, so the level is learned from bills."),
         li("<b>Money.</b> Tests reproduce all nine cells of the Stage 1 savings table, the ₹0 surplus rule and the business case (return 85%, payback 18 months)."),
+        *([li("<b>Other choices.</b> Change in yearly output if we had chosen differently: " + ", ".join(
+            f"{k if k.startswith('Perez') else k[0].lower() + k[1:]} {100 * x:+.1f}%".replace("-", "−") for k, x in f["sensitivity"]["change"].items()) + ".")] if f["sensitivity"].get("change") else []),
         li("<b>Repeatability.</b> Two complete runs on the synthetic data gave identical metrics."),
         hd("5. What changed since Stage 1, and known limits"),
         li("Stage 1 promised to match 20 real bills to ±₹1. The released data has no rupee amounts, so we test the slab arithmetic by hand instead."),
         li("The Stage 1 report set the error target on export. Export is given for every home, so we score generation, the unknown quantity."),
-        li("We have not yet tested the dust layer separately, held out whole divisions, or held out the last months. The pilot should do all three."),
+        *([] if hard else [li("We have not yet tested the dust layer separately, held out whole divisions, or held out the last months.")]),
+        li("Export is forecast by sub-division, because the released data does not name feeders."),
         li("Weather is per town. Roof tilt, direction and shade are unknown, so a newly shaded roof looks like a fault."),
         li("A home with a fault from its first day is not caught, because it has no better level to compare with."),
         KeepTogether([hd("6. Reproduce"),

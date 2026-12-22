@@ -38,7 +38,17 @@ with b:
 st.subheader("What we promised, and what happened")
 st.table({"Promise": [p["promise"] for p in f["promises"]], "Target": [p["target"] for p in f["promises"]],
           "Result": [p["result"] for p in f["promises"]], "": ["Met" if p["met"] else "Missed" for p in f["promises"]]})
-st.write(facts.bayes_sentence(f))
+for text in (facts.challenge_sentence(f), facts.bayes_sentence(f), facts.dust_sentence(f)):
+    if text:
+        st.write(text)
+hard = facts.hard_tests(f)
+if hard:
+    st.subheader("Harder tests, on training homes")
+    st.table({"Test": [h["test"] for h in hard], "How": [h["detail"] for h in hard], "Bills": [f"{h['bills']:,}" for h in hard],
+              "SoilSense": [pct(h["model"]) for h in hard], "Physics only": [pct(h["physics"]) for h in hard], "Thumb rule": [pct(h["thumb"]) for h in hard]})
+    r = f["deep"]["rupees"]
+    st.write(f"**In rupees:** on half of the bills the monthly saving we work out is within ₹{r['model']['median_abs']:.0f} of the one the meter gives "
+             f"(thumb rule: ₹{r['thumb']['median_abs']:.0f}).")
 tw = f["twin_alerts"]
 st.write(f"**Fault alerts** were tested on {tw['homes']} simulated homes with {tw['faulty_homes']} planted faults. Watch caught "
          f"{tw['watch']['true_positive']} with {tw['watch']['false_positive']} false alarms; alert caught {tw['alert']['true_positive']} "

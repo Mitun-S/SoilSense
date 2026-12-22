@@ -5,10 +5,12 @@ import streamlit as st
 import ui
 
 from soilsense import advisor
+from soilsense.config import locations
+from soilsense.facts import inr
 
 s = ui.need_summary()
 st.title("Solar desk")
-faults, export, levels = st.tabs(["Fault alerts", "Export next month", "How divisions perform"])
+faults, export, levels, leads = st.tabs(["Fault alerts", "Export next month", "How divisions perform", "Who to approach"])
 
 with faults:
     rows = advisor.demo_alerts()
@@ -85,3 +87,18 @@ with levels:
         fig.update_xaxes(title="% of the weather-based output", showgrid=True, gridcolor="#E3ECEA")
         ui.show(fig)
         st.caption("Dots are the model's best estimate, lines its 90% range. Where ranges overlap, the difference may be chance.")
+
+with leads:
+    st.subheader("Which homes gain most from solar")
+    town = st.selectbox("Town", locations()["calculator_towns"], format_func=lambda t: t.replace("_", " ").title())
+    rows = []
+    for units in (75, 100, 150, 200, 250, 300, 400, 600):
+        a = advisor.advise(town, units, s["bayes"])
+        k = a["recommended_kw"]
+        z = a["sizes"][k]
+        rows.append({"Units a month": units, "Best size": f"{k} kW", "You pay": inr(z["net_cost"]), "Saves in a year": z["savings_inr"]["p50"],
+                     "Saved in 5 years, after cost": 5 * z["savings_inr"]["p50"] - z["net_cost"]})
+    rows.sort(key=lambda r: -r["Saved in 5 years, after cost"])
+    st.table({c: [inr(r[c]) if c.startswith("Save") else str(r[c]) for r in rows] for c in rows[0]})
+    st.caption("Ranked by what a family keeps after five years. The released data has no bills from homes without solar, so this ranks "
+               "levels of use, not people. A DISCOM can match it to its own billing list.")
