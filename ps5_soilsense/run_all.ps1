@@ -46,6 +46,21 @@ if ($Synthetic) {
     if ($LASTEXITCODE) { throw "pipeline failed" }
 }
 
+if (-not $Rehearse) {
+    # second model: compared on training homes, scored on the sealed homes only if it met the fixed rule
+    Write-Host "== second model and harder tests (training homes only) =="
+    if ($Synthetic) {
+        & $py -m soilsense.challenger --synthetic;        if ($LASTEXITCODE) { throw "comparison failed" }
+        & $py -m soilsense.pipeline --synthetic --adopt;  if ($LASTEXITCODE) { throw "second model failed" }
+        & $py -m soilsense.deep_checks --synthetic;       if ($LASTEXITCODE) { throw "harder tests failed" }
+    } else {
+        foreach ($step in "challenge", "adopt", "checks") {
+            & $py scripts\safe_run.py $step
+            if ($LASTEXITCODE) { throw "$step failed" }
+        }
+    }
+}
+
 Write-Host "== 4/4 business case =="
 & $py -m soilsense.business
 $leaf = $(if ($Synthetic) {'synthetic'} else {'real'})

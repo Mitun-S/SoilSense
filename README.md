@@ -1,10 +1,13 @@
 # SoilSense
 
-**Odisha Energy Innovation Hackathon 2027 · Team CodersnextDoor (215N-GHF0) · Problem 5: Rooftop Solar Adoption**
+**Odisha Energy Innovation Hackathon 2027 · Team CodersnextDoor (215N-GHF0)**
+
+Main entry: **Problem 5, Rooftop Solar Adoption** (`ps5_soilsense/`, this page).
+Second entry: **Problem 4, Transformer Maintenance** (`ps4_trafolife/`, see its [README](ps4_trafolife/README.md)).
 
 SoilSense recovers each home's hidden solar generation from its own electricity bills and weather
 physics. It then tells a family what a rooftop system will really save, with an honest range, and
-names the biggest size that still earns money under Odisha's 90% net-metering cap.
+names the size that leaves the family best off under Odisha's 90% net-metering cap.
 
 ```
 weather (NASA POWER) ─► physics per bill (pvlib) ─► Bayesian calibration (NumPyro)
@@ -20,6 +23,8 @@ bills (import, export) ─► before/after self-use ──► bill inversion (Li
 | `ps5_soilsense/config/` | every setting and every tariff number, each with its source |
 | `ps5_soilsense/tests/` | tests that run on the synthetic twin (no challenge data) |
 | `ps5_soilsense/scripts/` | data download and the status-only runner for the challenge data |
+| `ps5_soilsense/docs/` | architecture, validation, model card, video script |
+| `ps4_trafolife/` | the Problem 4 entry, with its own README |
 | `tools/` | the leak guard (pre-commit hook and CI) |
 
 ## Install (Windows, PowerShell)
@@ -95,6 +100,8 @@ layout without the challenge data.
 | 90% intervals and paired comparisons | `metrics.json` → `validation.bootstrap` |
 | Alert precision and recall (synthetic faults only) | `metrics.json` → `validation.alerts` |
 | Physics checks L0-L3, thumb-rule error by month | `reports/physics_checks.json` |
+| Second model against the first, on training homes | `reports/<mode>/challenge.json` |
+| New division, last three months, dust, rupee error | `reports/<mode>/deep_checks.json` |
 | Business case: ROI, IRR, payback, downside | `python -m soilsense.business` |
 | Household savings table (report §11, all nine cells) | `pytest tests/test_economics.py -v` |
 
