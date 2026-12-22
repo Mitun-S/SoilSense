@@ -28,8 +28,11 @@ with left:
         units = st.number_input("Units used in a usual month", 20, 2500, 250, 10)
     roof = st.number_input("Roof without shade (sq ft)", 50, 5000, 500, 50, help="About 100 sq ft for each kW.")
     state = st.toggle("Include the Odisha subsidy", value=True, help="The state top-up is funded to March 2027.")
-    local = st.toggle("Adjust to local bills", value=bool(bayes) and st.query_params.get("local") != "0", disabled=not bayes,
-                      help="Scales the weather-based output to what solar meters in this area show.")
+    sample = advisor.app_mode() == "synthetic"      # no real bills here, so the adjustment is a demonstration and starts off
+    local = st.toggle("Adjust to sample bills (simulated)" if sample else "Adjust to local bills",
+                      value=bool(bayes) and not sample and st.query_params.get("local") != "0", disabled=not bayes,
+                      help="Shows how local meter readings would shift the answer. The bills used here are simulated." if sample
+                      else "Scales the weather-based output to what solar meters in this area show.")
 
 a = advisor.advise(town, units, bayes if local else None, roof, state)
 rec = a["recommended_kw"]
@@ -81,7 +84,7 @@ with right:
     ui.show(ui.style(fig, 320, "units"))
     if a["calibrated"]:
         q = summary["audit"]["H2_export_vs_generation"]["export_over_generation_quantiles"]
-        st.caption(f"Solar homes in the bills export {100 * q['p50']:.0f}% of what they make; the middle half export "
+        st.caption(f"Solar homes in the {'simulated ' if sample else ''}bills export {100 * q['p50']:.0f}% of what they make; the middle half export "
                    f"{100 * q['p25']:.0f}% to {100 * q['p75']:.0f}%. The rest is used at home.")
 
 st.subheader("Compare sizes")
@@ -108,7 +111,7 @@ t = tariff()
 with st.expander("Where these numbers come from"):
     st.markdown(f"""
 - **Weather:** NASA POWER hourly data, 2010–2024. Clean panels facing south at latitude tilt.
-- **Local adjustment:** {"output scaled to " + format(100 * a["level"], ".0f") + "% of the weather-based figure, learned from solar meters." if a["calibrated"] else "off. This is the weather-based figure."}
+- **Local adjustment:** {"output scaled to " + format(100 * a["level"], ".0f") + "% of the weather-based figure, learned from " + ("simulated bills." if sample else "solar meters.") if a["calibrated"] else "off. This is the weather-based figure."}
 - **Tariff:** {t["energy_slabs"]["source"]}.
 - **Credit rule:** {t["net_metering"]["source"]}. Yearly settlement; credit stops at 90% of a year's use.
 - **Subsidy:** {t["subsidy"]["central"]["source"]}. State: {t["subsidy"]["state"]["source"]}.

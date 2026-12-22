@@ -93,7 +93,7 @@ with leads:
     town = st.selectbox("Town", locations()["calculator_towns"], format_func=lambda t: t.replace("_", " ").title())
     rows = []
     for units in (75, 100, 150, 200, 250, 300, 400, 600):
-        a = advisor.advise(town, units, s["bayes"])
+        a = advisor.advise(town, units, s["bayes"] if advisor.app_mode() == "real" else None)
         k = a["recommended_kw"]
         z = a["sizes"][k]
         rows.append({"Units a month": units, "Best size": f"{k} kW", "You pay": inr(z["net_cost"]), "Saves in a year": z["savings_inr"]["p50"],

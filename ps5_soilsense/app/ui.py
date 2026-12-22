@@ -32,7 +32,7 @@ def header() -> None:
     st.html(CSS)
     st.html(APP, unsafe_allow_javascript=True)      # lets a browser install the page as an app with its own icon
     if advisor.app_mode() == "synthetic":
-        st.caption("**Weather, tariff and subsidy are real.** The homes behind the solar desk and the scores are simulated here, because real bills must stay private.")
+        st.caption("**Weather, tariff and subsidy are real.** The calculator uses only these unless you switch on the sample bills. The solar desk and the scores use simulated homes here, because real bills must stay private.")
 
 
 @st.cache_data(show_spinner=False)

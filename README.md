@@ -40,7 +40,7 @@ It is on a free plan that sleeps when nobody has used it for a while. If it says
 
 You do not need Python or any data. If Windows shows "Windows protected your PC", choose **More info → Run anyway**. If setup stops halfway, run it again; it carries on.
 
-> The website and a fresh copy use real weather, tariff and subsidy rules. The homes behind the solar desk and the scores are **simulated** there, because real bills must stay on the team's machines. The calculator needs no bills at all.
+> The website and a fresh copy use real weather, tariff and subsidy rules. The homes behind the solar desk and the scores are **simulated** there, because real bills must stay on the team's machines. The calculator uses real weather, tariff and subsidy only. Its optional switch, **Adjust to sample bills**, is off by default and shows how local meter readings would shift the answer; on the website those readings are simulated too.
 
 ## Use it, step by step
 

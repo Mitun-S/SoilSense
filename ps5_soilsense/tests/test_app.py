@@ -52,3 +52,10 @@ def test_web_host_files_match_the_originals():
     pins = [[x for x in f.read_text().splitlines() if x and not x.startswith("#")] for f in (pkg / "requirements-app.txt", APP / "requirements.txt")]
     assert pins[0] == pins[1]
     assert (root / ".streamlit" / "config.toml").read_text() == (pkg / ".streamlit" / "config.toml").read_text()
+
+
+def test_public_calculator_uses_no_simulated_bills_unless_asked():
+    at = _page("home.py")
+    switch = next(t for t in at.toggle if t.label.startswith("Adjust"))
+    assert switch.value is False and (switch.disabled or "simulated" in switch.label)
+    assert at.metric[0].value == "₹12,459"            # the same figure as the deck and the video
