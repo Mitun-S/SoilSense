@@ -31,3 +31,13 @@ def test_a_gain_within_noise_is_not_called_an_improvement():
 
 def test_indian_number_format():
     assert facts.inr(1234567) == "₹12,34,567" and facts.inr(600) == "₹600" and facts.inr(-22000) == "-₹22,000"
+
+
+def test_second_model_and_dust_wording():
+    c = {"adopted": False, "first_wape": 0.09, "second_wape": 0.072, "share_of_resamples_better": 1.0,
+         "checks": {"lower_error": True, "coverage": False, "bias": True}}
+    assert "its ranges were off target, so by our fixed rule we kept the first" in facts.challenge_sentence({"challenge": c})
+    on = {"model": 0.09, "model_dry": None}
+    d = {"verdict": "cannot tell", "dry_season_bills": 0, "on_off": {"with": on, "without": on}}
+    assert facts.dust_sentence({"deep": {"dust": d}}).startswith("No solar bills")
+    assert facts.dust_sentence({"deep": {"dust": {**d, "dry_season_bills": 40}}}).startswith("Only 40")

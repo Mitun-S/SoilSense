@@ -185,7 +185,8 @@ def dust_sentence(f: dict) -> str:
         return "Dust losses come from published models. We have not yet tested them separately on bills."
     on, off = d["on_off"]["with"], d["on_off"]["without"]
     if d["verdict"] == "cannot tell":
-        return (f"Only {d['dry_season_bills']} solar bills fall in the dry season, too few to test the dust layer. "
-                f"Over all bills, error is {pct(on['model'])} with it and {pct(off['model'])} without.")
+        n = d["dry_season_bills"]
+        few = "No solar bills fall in the dry season, so the dust layer cannot be tested yet. " if n == 0 else f"Only {n} solar bills fall in the dry season, too few to test the dust layer. "
+        return few + (f"Over all bills, error is {pct(on['model'])} with it and {pct(off['model'])} without.")
     word = {"helps": "lowers", "hurts": "raises"}.get(d["verdict"], "does not clearly change")
     return f"The dust layer {word} dry-season error: {pct(on['model_dry'])} with it, {pct(off['model_dry'])} without ({d['dry_season_bills']} bills)."
