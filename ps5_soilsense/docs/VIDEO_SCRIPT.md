@@ -16,3 +16,13 @@ Record the screen at 1920 × 1080 with the app open in a browser. Speak slowly; 
 **Before recording:** close other tabs and notifications, set browser zoom to 110%, open the app once so the pages load fast, do one dry run with a timer.
 
 **After:** upload as *unlisted* on YouTube, or to Drive with "anyone with the link", then open the link in a private window.
+
+## If Problem 4 is submitted too: add 60 seconds
+
+The rules allow one merged video, up to 3 minutes for each problem. There is no app for Problem 4, so say so and show it running in the terminal on **simulated** records.
+
+| Time | On screen | Say |
+|---|---|---|
+| 0:00-0:15 | Problem 4 deck, slide 3 | "Second, transformers. A unit running forty percent over its rating in April and May wears many times faster than normal. This is our run of the IEC standard." |
+| 0:15-0:35 | Terminal: `python -m trafolife.run --twin` (run it once beforehand so it is quick) | "This run uses simulated records. It reads the repair history and the crews' notes, and ranks the units to check first. The output is a file; there is no app yet." |
+| 0:35-0:60 | Deck, slide 7 | Read your own result and its range from the slide, and whether it beat the simple rules. "With so few breakdowns, a pilot has to settle it." |

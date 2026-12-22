@@ -66,6 +66,7 @@ def story(st: dict, mode: str) -> list:
         li("The candidate list appears to hold units that get some record in the window, so April–May was built the same way. In use, a DISCOM would rank every unit."),
         li("The crew-word list has not been checked against hand-labelled notes, and a compact character model replaced the language model named in Stage 1."),
         li("May loads were measured inside the scoring window, and one site's weather stands in for masked places."),
+        li("There is no app for this problem yet. The output is a ranked file with the main reason for each unit."),
         li("Stage 1 gave a payback of 20 months. The cash flow shown there gives 19."),
         Paragraph("5. Reproduce", st["h"]),
         Paragraph("cd ps4_trafolife<br/>$env:PYTHONPATH = 'src'; python -m trafolife.run --twin &nbsp;&nbsp;&nbsp; simulated records, anyone can run it<br/>"

@@ -134,6 +134,7 @@ def main() -> int:
     d.slide("A pilot can settle it in one summer", "Adoption, security and responsible AI", dark=True)
     lim = [f"Few breakdowns: {m['breakdowns']['train'] + m['breakdowns']['val']} in the released records.", "The word list was not checked against hand-labelled notes, as Stage 1 planned.",
            "Places are masked, so one site's weather stands in for all." if m["heat_used"] else "Load and heat are checked but not used in the ranking, for lack of a link."]
+    lim.append("There is no app yet. The ranked list is a file.")
     for i, (h, items) in enumerate((("Adoption", ["One circle uses the list, a matched one does not.", "Input: the notification export and asset list a DISCOM already has.", "One shared transformer number in both files is the single most useful change."]),
                                     ("Safety", ["Records and notes stay on team machines. Nothing goes to an outside service but one public coordinate.", "A planner approves every visit. The list never switches anything off.", "Rankings are not published. This deck shows totals only."]), ("Known limits", lim))):
         x = L + i * 4.11

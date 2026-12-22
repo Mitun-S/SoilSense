@@ -177,12 +177,13 @@ def ps4(st: dict, mode: str) -> list:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--synthetic", action="store_true")
+    ap.add_argument("--ps5-only", action="store_true", help="leave the Problem 4 part out")
     a = ap.parse_args()
     mode = "synthetic" if a.synthetic else "real"
     f, st = facts.load(mode), styles()
     out = PKG_ROOT / "build"
     out.mkdir(exist_ok=True)
-    pdf = out / ("SYNTHETIC_layout_test_note.pdf" if a.synthetic else "CodersnextDoor_Stage2_Technical_Note.pdf")
+    pdf = out / ("SYNTHETIC_layout_test_note.pdf" if a.synthetic else "CodersnextDoor_Stage2_Technical_Note" + ("_PS5_only" if a.ps5_only else "") + ".pdf")
     used: dict = {}
 
     def page(c, doc):
@@ -196,7 +197,7 @@ def main() -> int:
 
     doc = SimpleDocTemplate(str(pdf), pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=13 * mm, bottomMargin=14 * mm,
                             title="Technical note - CodersnextDoor", author="CodersnextDoor")
-    doc.build(ps5(st, f) + ps4(st, mode), onFirstPage=page, onLaterPages=page)
+    doc.build(ps5(st, f) + ([] if a.ps5_only else ps4(st, mode)), onFirstPage=page, onLaterPages=page)
     print(f"note: {used['pages']} pages (limit 4)")
     return 0 if used["pages"] <= 4 else 1
 
