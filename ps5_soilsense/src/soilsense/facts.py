@@ -193,3 +193,33 @@ def dust_sentence(f: dict) -> str:
         return few + (f"Over all bills, error is {pct(on['model'])} with it and {pct(off['model'])} without.")
     word = {"helps": "lowers", "hurts": "raises"}.get(d["verdict"], "does not clearly change")
     return f"The dust layer {word} dry-season error: {pct(on['model_dry'])} with it, {pct(off['model_dry'])} without ({d['dry_season_bills']} bills)."
+
+
+def misses(f: dict) -> list[dict]:
+    """For every promise that was missed: how far off, what it means for a user, and what we do about it."""
+    v, w, out = f["v"], f["wape"], []
+    met = {p["promise"]: p["met"] for p in f["promises"]}
+    def add(start: str, gap: str, meaning: str, action: str) -> None:
+        if any(k.startswith(start) and not ok for k, ok in met.items()):
+            out.append({"gap": gap, "meaning": meaning, "action": action})
+
+    m3, m0, m1 = w["M3_full"], w["M0_thumb"], w["M1_physics"]
+    add("Halve", f"Our error is {pct(m3)}; half the thumb rule's would be {pct(m0 / 2)}.",
+        "The estimate is still the closer of the two." if m3 < m0 else "On these homes the thumb rule was no worse.",
+        "The app shows the full range, and a pilot adds a year of bills to learn from.")
+    add("At least 25%", f"Our error is {pct(m3)}; the target was {pct(0.75 * m1)}.",
+        f"Bills improve on physics by {pct(1 - m3 / m1, 0)}, less than the 25% we aimed for." if m3 < m1 else "Bills did not improve on physics here.",
+        "Most of the gap should close with more months per home, because each home then sets its own level.")
+    lost = [MONTHS[r["month"] - 1] for r in v["monthly"] if not (r["M3_full"] < r["M0_thumb"] and r["M3_full"] < r["M1_physics"])]
+    add("Beat both", f"We were not the best in {', '.join(lost)}.", "In those months a simpler rule was as close as ours.",
+        "We show the error month by month, so nobody relies on a single average.")
+    mbe = v["ablation"]["M3_full"]["mbe_pct_post_install"]
+    add("No systematic", f"In total we {'over' if mbe > 0 else 'under'}-estimate by {abs(100 * mbe):.1f}%; the limit was 3%.",
+        "A family would be promised slightly too much." if mbe > 0 else "A family would get slightly more than we promise, which is the safer side.",
+        "Decisions use the low end of the range, not only the middle.")
+    c = f["picp"]
+    add("P10", f"The range holds {pct(c)} of bills; we aimed for 75% to 85%.",
+        "Our ranges are wider than they need to be: safe, but less sharp." if c > 0.85 else "Bills fall outside the range more often than we say.",
+        "The ranges are set again, circle by circle, each time new bills arrive.")
+    add("Bayesian", "The sampler did not pass its own checks.", "Its results are not used in any number shown.", "The estimate runs without that layer.")
+    return out

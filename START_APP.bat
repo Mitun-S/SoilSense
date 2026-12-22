@@ -17,8 +17,13 @@ if not exist ".venv-app\ready" (
   call uv pip install --python .venv-app\Scripts\python.exe --no-deps -e . || goto :fail
   echo ok> .venv-app\ready
 )
-echo Opening SoilSense at http://localhost:8501  (close this window to stop it)
-start "" /b cmd /c "timeout /t 8 /nobreak >nul & start http://localhost:8501"
+echo Opening SoilSense. Keep this window open while you use the app; close it to stop.
+set "EDGE=%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe"
+if exist "%EDGE%" (
+  start "" /b cmd /c "timeout /t 8 /nobreak >nul & start msedge --app=http://localhost:8501"
+) else (
+  start "" /b cmd /c "timeout /t 8 /nobreak >nul & start http://localhost:8501"
+)
 .venv-app\Scripts\python.exe -m streamlit run app\main.py --server.port 8501 --server.headless true --server.address localhost
 goto :eof
 :fail

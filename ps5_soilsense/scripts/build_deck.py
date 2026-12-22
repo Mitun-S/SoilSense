@@ -430,9 +430,11 @@ def s08_ranges(d: Deck):
         d.stat(x + i * step, 1.9, step - 0.25, big, small, size=36, h=1.35)
     d.card(x, 4.3, 5.58, 2.5)
     worst = max(seg, key=lambda r: r["M3_full"])
-    d.text("Where it is weaker", x + 0.25, 4.48, 5, 0.35, 17, INK, True)
+    d.text("What fell short, and where it is weaker" if facts.misses(f) else "Where it is weaker", x + 0.25, 4.48, 5, 0.35, 17, INK, True)
     first = next((r for r in v["segments"]["since_install"] if r["segment"].startswith("first")), None)
-    lines = [f"By size, the largest error is on {worst['segment']} systems ({pct(worst['M3_full'])})."]
+    miss = facts.misses(f)
+    lines = [f"{m['gap']} {m['meaning']}" for m in miss[:2]]
+    lines.append(f"By size, the largest error is on {worst['segment']} systems ({pct(worst['M3_full'])}).")
     src = {r["segment"]: r["M3_full"] for r in v["segments"]["kwp_source"]}
     other = [r for r in v["segments"]["kwp_source"] if r["segment"] != "recorded"]
     if "recorded" in src and other:
@@ -441,7 +443,7 @@ def s08_ranges(d: Deck):
     if first:
         lines.append(f"The first, part-month bill after installation: {pct(first['M3_full'])}.")
     lines.append(f"Range coverage, 90% interval: {pct(f['picp_ci'][0], 0)} to {pct(f['picp_ci'][1], 0)}.")
-    d.text(lines, x + 0.25, 4.92, 5.1, 1.8, 15, SLATE, gap=4)
+    d.text(lines[:4], x + 0.25, 4.88, 5.1, 1.85, 13 if miss else 15, SLATE, gap=3)
 
 
 def s09_new(d: Deck):

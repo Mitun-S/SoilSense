@@ -41,3 +41,20 @@ def test_second_model_and_dust_wording():
     d = {"verdict": "cannot tell", "dry_season_bills": 0, "on_off": {"with": on, "without": on}}
     assert facts.dust_sentence({"deep": {"dust": d}}).startswith("No solar bills")
     assert facts.dust_sentence({"deep": {"dust": {**d, "dry_season_bills": 40}}}).startswith("Only 40")
+
+
+def _missed(m3=0.4, mbe=-0.05, picp=0.7, months=((0.4, 0.6, 0.2),)):
+    v = _v(m3, mbe=mbe, picp=picp, months=months)
+    for i, r in enumerate(v["monthly"]):
+        r["month"] = 7 + i
+    cv = {"bayes": {"passed": False}}
+    return {"v": v, "cv": cv, "wape": {k: x["wape_post_install"] for k, x in v["ablation"].items()}, "picp": picp, "promises": facts._promises(v, cv)}
+
+
+def test_every_miss_is_explained_and_a_met_promise_is_not():
+    f = _missed()
+    assert len(facts.misses(f)) == sum(not p["met"] for p in f["promises"]) == 6
+    text = " ".join(m["gap"] + m["meaning"] for m in facts.misses(f))
+    assert "under-estimate by 5.0%" in text and "safer side" in text and "Jul" in text
+    ok = _missed(0.1, 0.0, 0.8, ((0.1, 0.6, 0.2),))
+    assert [m["gap"] for m in facts.misses(ok)] == ["The sampler did not pass its own checks."]

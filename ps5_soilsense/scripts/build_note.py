@@ -67,8 +67,8 @@ def ps5(st: dict, f: dict) -> list:
     s2, s3 = h["sizes"][2], h["sizes"][3]
     ratio = a["H7_billing"].get("long_gap_import_over_normal_import") or 0
     out = [
-        Paragraph("Problem 5: SoilSense, rooftop solar output recovered from the bill", st["title"]), Spacer(1, 2),
-        Paragraph("Team CodersnextDoor · application 215N-GHF0 · Mitun S, Arjhun V K, Darshan Seenivasakumar, Nithin S, Gururajan Giridharan · "
+        Paragraph("SoilSense: rooftop solar output recovered from the electricity bill", st["title"]), Spacer(1, 2),
+        Paragraph("Problem 5 · Team CodersnextDoor · 215N-GHF0 · Mitun S, Arjhun V K, Darshan Seenivasakumar, Nithin S, Gururajan Giridharan · "
                   "code in <b>ps5_soilsense/</b>", st["sub"]),
         p("A net-metering bill shows units imported (I) and exported (E). It does not show what the panels generated (G). SoilSense estimates G for each "
           "bill, with a range. Consumption follows from C = I − E + G, and the size, savings and payback advice follow from both. "
@@ -83,6 +83,9 @@ def ps5(st: dict, f: dict) -> list:
         li(f"{pct(a['H1_install']['zero_generation_after_install_share'])} of bills after installation have no generation reading. They are left out of training."),
         li(f"Export is within generation on {pct(a['H2_export_vs_generation']['export_le_generation_share'])} of bills, so it is a safe lower limit."),
         hd("2. Method"),
+        p("<b>In symbols.</b> For a bill covering days D of a home with k kilowatts: expected output Y = Σ<sub>D</sub> P<sub>ac</sub>(sun, heat, wind, dust) per kW; "
+          "generation G = m · Y · k, where m is the home's level; export E = G − S, where S is solar used at home; use C = I − E + G. Only I and E are on the bill. "
+          "Bills before installation give the home's usual use B, so S is close to B − I. Physics gives Y. The model solves for G inside E ≤ G ≤ 1.1 · Y<sub>clear sky</sub> · k."),
         p("<b>Physics.</b> NASA POWER hourly weather for 24 towns goes through a pvlib chain: Hay–Davies sky, angle-of-incidence losses on beam and diffuse light, "
           "Faiman cell temperature, PVWatts DC and inverter models, 12.3% system losses, and Kimber dust with rain cleaning. The result is summed over the exact days of each bill, "
           "counting only days after installation."),
@@ -117,6 +120,16 @@ def ps5(st: dict, f: dict) -> list:
     ]
     out += text[:2]
     text = text[2:]
+    short = facts.misses(f)
+    if short:
+        out += [p("<b>What fell short, and what we do about it.</b>"), *[li(f"{m['gap']} {m['meaning']} {m['action']}") for m in short]]
+    names = {"recorded": "Capacity recorded", "recorded_ambiguous": "Capacity recorded, doubtful", "sanctioned_load": "Capacity from sanctioned load", "watts": "Capacity in watts",
+             "inferred": "Capacity worked out"}
+    seg = [("System size", r["segment"], r) for r in v["segments"]["capacity_band"]] + [("Capacity source", names.get(r["segment"], r["segment"]), r) for r in v["segments"]["kwp_source"]]
+    seg += [("Bill", r["segment"].capitalize(), r) for r in v["segments"]["since_install"]]
+    out += [p("<b>Where the error sits.</b> Groups with at least 20 bills on the sealed homes:"),
+            table(st, [["Group", "", "Bills", "SoilSense", "Physics", "Thumb rule", "In range"]] + [[g, n, f"{r['rows']:,}", pct(r["M3_full"]), pct(r["M1_physics"]), pct(r["M0_thumb"]), pct(r["picp"], 0)]
+                                                                                            for g, n, r in seg], [28, 48, 16, 21, 19, 22, 19.7]), Spacer(1, 5)]
     hard = facts.hard_tests(f)
     if f["challenge"]:
         out.append(p("<b>A second model.</b> " + facts.challenge_sentence(f) + f" The comparison refitted everything inside 5 folds of training homes, with {f['challenge']['trials']} "
@@ -153,8 +166,17 @@ def ps5(st: dict, f: dict) -> list:
         li("Export is forecast by sub-division, because the released data does not name feeders."),
         li("Weather is per town. Roof tilt, direction and shade are unknown, so a newly shaded roof looks like a fault."),
         li("A home with a fault from its first day is not caught, because it has no better level to compare with."),
-        KeepTogether([hd("6. Reproduce"),
-                      Paragraph("cd ps5_soilsense<br/>.\\run_all.ps1 -Synthetic &nbsp;&nbsp;&nbsp; anyone can run this, no challenge data needed<br/>"
+        hd("6. The app, and how a DISCOM would use it"),
+        p("<b>For a family.</b> The home page asks for the town, monthly units (or the energy charge in rupees) and roof area. It answers with a size, the yearly saving and payback as ranges, a comparison of every size, "
+          "cleaning advice for the month, and a one-page summary for a PM Surya Ghar application. <b>For the solar desk:</b> fault alerts, next month's export by division and sub-division, metered output against "
+          "what the weather allowed, and the levels of use that gain most from solar."),
+        p("<b>Pilot.</b> One TPCODL circle for eight weeks, using the monthly billing export it already produces: no new meters and no change to the billing system. One circle uses the tool and a similar one does not; we compare "
+          "applications finished, size chosen and disputes. The build costs ₹9 lakh and running it about ₹5,000 a month. At ₹12 lakh a year from each DISCOM it pays back in 18 months if all four join, 28 if three join a year late, "
+          "and not within three years if only two ever join."),
+        p("<b>Safety.</b> An alert starts a phone call; it never changes a bill or cuts supply. The app shows groups of at least five homes and stores nothing a visitor types. The public version runs on simulated homes with real weather, "
+          "tariff and subsidy rules."),
+        KeepTogether([hd("7. Reproduce"),
+                      Paragraph("START_APP.bat &nbsp;&nbsp;&nbsp; opens the app on any computer<br/>cd ps5_soilsense<br/>.\\run_all.ps1 -Synthetic &nbsp;&nbsp;&nbsp; anyone can run this, no challenge data needed<br/>"
                                 ".\\run_all.ps1 &nbsp;&nbsp;&nbsp; challenge data, team machines only; writes reports/real/metrics.json, the source of every number above", st["code"]),
                       p("Seed 2027, pinned versions, about an hour on a laptop. Bill data stays on team machines; only town coordinates go to NASA POWER and PVGIS.")]),
     ]
