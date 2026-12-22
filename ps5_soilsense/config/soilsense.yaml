@@ -1,0 +1,122 @@
+# SoilSense single source of truth (S0). Every stage reads this file.
+version: "2.0.0"
+seed: 2027
+
+paths:
+  # challenge data stays outside the repository; set SOILSENSE_DATA to the statement_5 folder
+  data_env: SOILSENSE_DATA
+  table: rooftop_solar_monthly
+  artifacts: artifacts          # relative to ps5_soilsense/
+  reports: reports
+  predictions: predictions
+  weather_cache: artifacts/weather
+
+data:
+  splits: [train, val, test]
+  targets: [tot_sol_gen_units_kwh, tot_sol_gen_units_kvh, gross_cons_units]
+  first_bill_days: 30
+  min_bill_days: 20
+  max_bill_days: 45        # cap when a gap is NOT a cumulative reading (decided by the audit)
+  max_gap_days: 100        # cap when the next bill carries the readings of a skipped month
+  # capacity cleaning
+  kwp_min: 0.5
+  kwp_max: 15.0          # residential LT ceiling; larger values are checked against physics
+  kwp_placeholder_values: [0.0, 1.0]
+  install_lag_days: 0    # replaced by the audit when it learns a better lag
+
+weather:
+  source: nasa_power_hourly
+  start: "2025-08-01"      # covers 45-day windows of the first bills (Oct 2025)
+  end: "2026-10-31"        # covers bills posted up to the end of the data
+  climatology_years: [2010, 2024]   # year-to-year bands for the calculator
+  parameters: [ALLSKY_SFC_SW_DWN, ALLSKY_SFC_SW_DNI, ALLSKY_SFC_SW_DIFF, T2M, WS10M, PRECTOTCORR]
+  max_gap_hours: 3
+  closure_band: [0.8, 1.2]   # (DNI cos z + DHI) / GHI must sit in this band for the year to pass QC
+
+physics:
+  tilt: latitude          # degrees, or "latitude"
+  azimuth: 180
+  albedo: 0.20
+  transposition: haydavies
+  iam_b0: 0.05
+  faiman_u0: 25.0
+  faiman_u1: 6.84
+  gamma_pdc: -0.0037
+  losses_pct: 12.3        # PVWatts stack with soiling = 0 (soiling modelled separately)
+  dc_ac_ratio: 1.10
+  inverter_eta_nom: 0.96
+  degradation_per_year: 0.006
+  default_k: 0.92         # physics-only baseline level (M1)
+  upper_bound_factor: 1.10
+
+soiling:
+  kimber_cleaning_threshold_mm: 6.0
+  kimber_grace_days: 14
+  kimber_max_loss: 0.30
+  rate_by_class:          # fraction per day
+    urban: 0.002
+    coastal: 0.003
+    industrial: 0.004
+    hill: 0.0015
+  hsu_v25: 0.0009
+  hsu_v10: 0.004
+  hsu_rain_threshold_mm_h: 1.0
+  # PM scenarios for the HSU model (ug/m^3); CPCB annual means for Odisha cities are roughly in this range
+  pm_scenarios:
+    clean:    {pm25: 25, pm10: 50}
+    typical:  {pm25: 45, pm10: 90}
+    polluted: {pm25: 80, pm10: 160}
+  live_pm_env: DATA_GOV_IN_KEY   # optional; read from the environment or a gitignored .env
+
+model:
+  n_folds: 5
+  optuna_trials: 60
+  optuna_timeout_s: null    # the trial count is the budget, so two runs give the same model on any machine
+  quantiles: [0.1, 0.5, 0.9]
+  coverage_target: 0.80
+  objectives: [l2_log, tweedie, huber]
+  lgb_base:
+    n_estimators: 3000
+    learning_rate: 0.03
+    num_leaves: 31
+    min_child_samples: 30
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    reg_lambda: 1.0
+    deterministic: true
+    force_row_wise: true
+    verbose: -1
+  early_stopping_rounds: 100
+
+bayes:
+  enabled: true
+  chains: 4
+  warmup: 1000
+  draws: 1000
+  target_accept: 0.90
+  max_tree_depth: 10
+  rhat_max: 1.01
+  ess_min: 400
+
+evaluation:
+  thumb_rule_kwh_per_kwp_day: 4.0
+  mape_min_kwh: 30
+  pass_rule:
+    beat_models: [M0_thumb, M1_physics]
+    halve_thumb_rule_error: true
+    picp_low: 0.75
+    picp_high: 0.85
+
+synthetic:
+  n_consumers: 1100
+  split: [0.70, 0.15, 0.15]
+
+alerts:
+  # a home goes on WATCH (amber) at its first bill whose output per unit of expected sunlight is this far
+  # below its own earlier level, and becomes an ALERT (red, field visit) after this many low bills in a row.
+  # Settings chosen on synthetic training homes with injected faults (never on validation).
+  drop_threshold: 0.25
+  consecutive_bills: 2
+  min_reference_bills: 1
+  min_install_frac: 0.9

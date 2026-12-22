@@ -1,0 +1,91 @@
+# Public coordinates of TPCODL towns (division and circle headquarters).
+# Matching order: division name keywords -> division code prefix -> circle -> state centre.
+# soil_class drives the Kimber prior rate (see soilsense.yaml soiling.rate_by_class).
+towns:
+  bhubaneswar:   {lat: 20.296, lon: 85.825, soil_class: urban,      district: Khordha}
+  cuttack:       {lat: 20.462, lon: 85.883, soil_class: urban,      district: Cuttack}
+  khurda:        {lat: 20.182, lon: 85.618, soil_class: urban,      district: Khordha}
+  jatni:         {lat: 20.168, lon: 85.707, soil_class: urban,      district: Khordha}
+  nimapara:      {lat: 20.057, lon: 86.000, soil_class: coastal,    district: Puri}
+  puri:          {lat: 19.813, lon: 85.831, soil_class: coastal,    district: Puri}
+  pipili:        {lat: 20.114, lon: 85.832, soil_class: coastal,    district: Puri}
+  paradeep:      {lat: 20.316, lon: 86.611, soil_class: industrial, district: Jagatsinghpur}
+  jagatsinghpur: {lat: 20.255, lon: 86.171, soil_class: coastal,    district: Jagatsinghpur}
+  kendrapara:    {lat: 20.502, lon: 86.422, soil_class: coastal,    district: Kendrapara}
+  pattamundai:   {lat: 20.574, lon: 86.566, soil_class: coastal,    district: Kendrapara}
+  salipur:       {lat: 20.473, lon: 86.110, soil_class: coastal,    district: Cuttack}
+  choudwar:      {lat: 20.497, lon: 85.933, soil_class: industrial, district: Cuttack}
+  athagarh:      {lat: 20.517, lon: 85.633, soil_class: urban,      district: Cuttack}
+  banki:         {lat: 20.375, lon: 85.529, soil_class: urban,      district: Cuttack}
+  jajpur:        {lat: 20.848, lon: 86.337, soil_class: coastal,    district: Jajpur}
+  jajpur_road:   {lat: 20.948, lon: 86.120, soil_class: industrial, district: Jajpur}
+  dhenkanal:     {lat: 20.659, lon: 85.598, soil_class: industrial, district: Dhenkanal}
+  kamakhyanagar: {lat: 20.934, lon: 85.548, soil_class: industrial, district: Dhenkanal}
+  angul:         {lat: 20.840, lon: 85.102, soil_class: industrial, district: Angul}
+  talcher:       {lat: 20.950, lon: 85.233, soil_class: industrial, district: Angul}
+  athamallik:    {lat: 20.718, lon: 84.531, soil_class: hill,       district: Angul}
+  nayagarh:      {lat: 20.129, lon: 85.096, soil_class: hill,       district: Nayagarh}
+  balugaon:      {lat: 19.739, lon: 85.205, soil_class: coastal,    district: Khordha}
+
+# keywords searched in the upper-cased division / sub-division text
+name_keywords:
+  BHUBANESWAR: bhubaneswar
+  BBSR: bhubaneswar
+  CUTTACK: cuttack
+  KHURDA: khurda
+  KHORDHA: khurda
+  JATNI: jatni
+  NIMAPARA: nimapara
+  PURI: puri
+  PIPILI: pipili
+  PARADEEP: paradeep
+  PARADIP: paradeep
+  JAGATSINGHPUR: jagatsinghpur
+  KENDRAPARA: kendrapara
+  PATTAMUNDAI: pattamundai
+  SALIPUR: salipur
+  CHOUDWAR: choudwar
+  ATHAGARH: athagarh
+  BANKI: banki
+  "JAJPUR ROAD": jajpur_road
+  JAJPUR: jajpur
+  DHENKANAL: dhenkanal
+  KAMAKHYANAGAR: kamakhyanagar
+  ANGUL: angul
+  TALCHER: talcher
+  ATHAMALLIK: athamallik
+  NAYAGARH: nayagarh
+  BALUGAON: balugaon
+
+# division code prefixes (first token of the division text)
+code_prefixes:
+  BED: bhubaneswar
+  BCDD: bhubaneswar
+  BCD: bhubaneswar
+  CED: cuttack
+  CDD: cuttack
+  KHED: khurda
+  NED: nimapara
+  PED: puri
+  PDP: paradeep
+  JED: jagatsinghpur
+  KED: kendrapara
+  SED: salipur
+  AED: angul
+  TED: talcher
+  DED: dhenkanal
+  NYED: nayagarh
+
+# circle keyword -> town
+circles:
+  BHUBANESWAR: bhubaneswar
+  CUTTACK: cuttack
+  PARADEEP: paradeep
+  DHENKANAL: dhenkanal
+  KHURDA: khurda
+  PURI: puri
+
+state_centre: {lat: 20.40, lon: 85.70, soil_class: urban, district: Odisha}
+
+# towns offered in the household calculator (weather climatology is cached for these)
+calculator_towns: [bhubaneswar, cuttack, puri, paradeep, kendrapara, jagatsinghpur, dhenkanal, angul, talcher, nayagarh, khurda, jajpur]

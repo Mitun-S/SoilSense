@@ -1,0 +1,54 @@
+# Tariff, net-metering, subsidy and cost settings. Every value carries its source.
+# Change this file (and its version) when OERC or MNRE publish new numbers.
+version: "OERC FY2026-27 / PMSG 2024 / Odisha top-up 2025"
+retrieved: "2026-12-15"
+
+energy_slabs:            # LT domestic, ₹ per kWh, same in all four TP Odisha discoms
+  source: "OERC common retail tariff order FY2026-27, 24.03.2026"
+  slabs:
+    - {upto: 50, rate: 2.90}
+    - {upto: 200, rate: 4.70}
+    - {upto: 400, rate: 5.70}
+    - {upto: null, rate: 6.10}
+  fixed_charge_per_kw_month: 20   # unchanged by solar, left out of savings
+  note: "Fixed charge, electricity duty and rebates do not change with solar and are left out of savings."
+
+net_metering:
+  source: "OERC SOP for solar net metering, Suo Motu Case 35/2022, 23.02.2023"
+  settlement: yearly
+  method: yearly          # credited = min(generation, 90% of use) over the year; "monthly" = bill-by-bill view
+  monthly_carry_forward: true
+  credit_cap_share_of_annual_consumption: 0.90
+  surplus_rate: 0.0
+  pending_change: "Draft OERC regulation of 03.08.2026 would pay a feed-in tariff for surplus; not final."
+
+subsidy:
+  central:
+    source: "MNRE PM Surya Ghar Muft Bijli Yojana operational guidelines, 07.06.2024"
+    per_kw_first_2kw: 30000
+    third_kw: 18000
+    max_kw: 3
+  state:
+    source: "Odisha Cabinet decision 03.01.2025; TPWODL press release 17.06.2025 (funded to March 2027)"
+    per_kw_first_2kw: 25000
+    third_kw: 10000
+    max_kw: 3
+    enabled: true
+
+installed_cost:          # assumed market price, ₹ (MNRE benchmark for 3 kW is ₹1.45 lakh)
+  source: "Market quotes collected for the Stage 1 report; editable"
+  by_kw: {1: 70000, 2: 120000, 3: 170000, 4: 220000, 5: 270000}
+  per_kw_above_5: 50000
+  inverter_replacement_year: 12
+  inverter_replacement_per_kw: 8000
+
+finance:
+  degradation_per_year: 0.006
+  tariff_escalation: [0.0, 0.02, 0.04]   # scenarios
+  discount_rate: 0.08
+  horizon_years: 25
+
+cleaning:
+  diy_cost: 20
+  hired_cost: 200
+  monsoon_months: [6, 7, 8, 9, 10]
