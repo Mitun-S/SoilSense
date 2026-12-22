@@ -167,7 +167,7 @@ def ps5(st: dict, f: dict) -> list:
         li("Weather is per town. Roof tilt, direction and shade are unknown, so a newly shaded roof looks like a fault."),
         li("A home with a fault from its first day is not caught, because it has no better level to compare with."),
         hd("6. The app, and how a DISCOM would use it"),
-        p("<b>For a family.</b> The home page asks for the town, monthly units (or the energy charge in rupees) and roof area. It answers with a size, the yearly saving and payback as ranges, a comparison of every size, "
+        p("The app is online at <b>soilsense-odisha.streamlit.app</b> and also installs on a Windows computer. <b>For a family.</b> The home page asks for the town, monthly units (or the energy charge in rupees) and roof area. It answers with a size, the yearly saving and payback as ranges, a comparison of every size, "
           "cleaning advice for the month, and a one-page summary for a PM Surya Ghar application. <b>For the solar desk:</b> fault alerts, next month's export by division and sub-division, metered output against "
           "what the weather allowed, and the levels of use that gain most from solar."),
         p("<b>Pilot.</b> One TPCODL circle for eight weeks, using the monthly billing export it already produces: no new meters and no change to the billing system. One circle uses the tool and a similar one does not; we compare "

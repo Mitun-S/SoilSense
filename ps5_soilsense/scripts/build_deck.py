@@ -238,7 +238,8 @@ def s01_title(d: Deck):
     d.text("What will rooftop solar really make, save and earn on my roof? An honest answer for every Odisha home, "
            "recovered from its own electricity bills and the weather.", 0.6, 2.5, 5.9, 1.4, 21, WHITE)
     d.text([[(n, {"bold": True, "color": WHITE}), (f"  {r}", {"color": PALE})] for n, r in TEAM], 0.6, 4.35, 5.9, 1.75, 15, gap=3)
-    d.text("Team CodersnextDoor · Sri Krishna College of Engineering & Technology", 0.6, 6.25, 6.2, 0.32, 14, PALE)
+    d.text("Team CodersnextDoor · Sri Krishna College of Engineering & Technology", 0.6, 6.2, 6.2, 0.32, 14, PALE)
+    d.text("Try the app: soilsense-odisha.streamlit.app", 0.6, 6.55, 6.2, 0.32, 15, AMBER, True)
     d.text("Units a day from each kW, Bhubaneswar", 7.2, 1.45, 5.5, 0.35, 16, WHITE, True)
     ch = d.chart(XL_CHART_TYPE.LINE_MARKERS, 7.0, 1.85, 5.85, 3.9, MONTHS,
                  [("The usual promise", [4.0] * 12), ("What the weather allows", [r["p50"] for r in f["thumb"]])],
@@ -301,7 +302,7 @@ def s04_user(d: Deck):
     shot = SHOTS / "calculator.png"
     if shot.exists():
         d.picture(shot, LEFT, 2.2, 7.7, 4.4, "SoilSense home calculator")
-        d.text("The working app, with weather-based output before the adjustment to local bills.", LEFT, 6.66, 7.7, 0.28, 12, SLATE)
+        d.text("Try it: soilsense-odisha.streamlit.app. Shown with weather-based output, before the adjustment to local bills.", LEFT, 6.66, 7.7, 0.28, 12, SLATE)
     else:
         rows = [["System size", "1 kW", "2 kW", "3 kW"]]
         s = h["sizes"]
