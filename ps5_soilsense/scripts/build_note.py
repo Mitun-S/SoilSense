@@ -159,7 +159,7 @@ def ps5(st: dict, f: dict) -> list:
         KeepTogether([hd("6. Reproduce"),
                       Paragraph("cd ps5_soilsense<br/>.\\run_all.ps1 -Synthetic &nbsp;&nbsp;&nbsp; anyone can run this, no challenge data needed<br/>"
                                 ".\\run_all.ps1 &nbsp;&nbsp;&nbsp; challenge data, team machines only; writes reports/real/metrics.json, the source of every number above", st["code"]),
-                      p("Seed 2027, pinned versions, about 20 minutes on a laptop. Bill data stays on team machines; only town coordinates go to NASA POWER and PVGIS.")]),
+                      p("Seed 2027, pinned versions, about an hour on a laptop. Bill data stays on team machines; only town coordinates go to NASA POWER and PVGIS.")]),
     ]
     return out
 

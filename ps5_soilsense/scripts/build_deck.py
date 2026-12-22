@@ -43,12 +43,12 @@ def rgb(h: str) -> RGBColor:
 
 
 class Deck:
-    def __init__(self, f: dict):
-        self.f = f
+    def __init__(self, f: dict, brand: str = "SoilSense", title: str = "SoilSense - Problem 5, Stage 2"):
+        self.f, self.brand = f, brand
         self.p = Presentation()
         self.p.slide_width, self.p.slide_height = Inches(13.333), Inches(7.5)
         self.p.core_properties.author = "CodersnextDoor"
-        self.p.core_properties.title = "SoilSense - Problem 5, Stage 2"
+        self.p.core_properties.title = title
         self.n = 0
 
     # ---------- building blocks ----------
@@ -64,7 +64,7 @@ class Deck:
         if tag:
             self.disc(LEFT, 0.52, 0.2)
             self.text(tag, LEFT + 0.3, 0.49, 9, 0.3, 13, PALE if dark else TEAL, bold=True)
-        self.text(f"SoilSense · CodersnextDoor · 215N-GHF0 · {self.n}", 8.23, 7.04, 4.5, 0.3, 11,
+        self.text(f"{self.brand} · CodersnextDoor · 215N-GHF0 · {self.n}", 8.23, 7.04, 4.5, 0.3, 11,
                   PALE if dark else SLATE, align=PP_ALIGN.RIGHT)
         if self.f["synthetic"]:
             self.text("LAYOUT TEST ON SYNTHETIC DATA. NOT RESULTS.", 0.6, 7.04, 6.5, 0.3, 11, AMBER if dark else RED, bold=True)
