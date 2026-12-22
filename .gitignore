@@ -1,0 +1,30 @@
+# environments
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+.env
+
+# challenge data and anything derived from it never enters git
+data/
+**/artifacts/
+**/reports/
+**/predictions/
+**/screenshots/
+**/build/
+*.parquet
+*.csv
+*.feather
+*.pkl
+*.joblib
+*.nc
+
+# office temp files
+~$*
+
+# interrupted cache writes and local logs
+*.tmp*
+*.log
