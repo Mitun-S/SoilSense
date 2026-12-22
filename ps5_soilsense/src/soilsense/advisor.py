@@ -47,13 +47,12 @@ def advise(town: str, units: float, bayes: dict | None = None, roof_sqft: float 
     sigma = float((bayes or {}).get("sigma_k") or 0.12)
     p10, p50, p90 = (c[q].to_numpy() * level for q in ("p10", "p50", "p90"))
     use = np.full(12, float(units))
-    best = eco.recommended_size(float(use.sum()), float(p50.sum()))
-    fits = max([s for s in eco.STANDARD_SIZES if s * SQFT_PER_KW <= roof_sqft], default=0) if roof_sqft else best
-    rec = min(best, fits)
+    best = eco.best_value_size(use, p50, state_subsidy=state_subsidy)
+    rec = eco.best_value_size(use, p50, max_kw=roof_sqft / SQFT_PER_KW, state_subsidy=state_subsidy) if roof_sqft else best
     sizes = tuple(sorted({s for s in (rec - 1, rec, rec + 1) if s >= 1} | {1, 2, 3}))
     plan = eco.household_plan(use, p50, p10, p90, sigma_home=sigma, sizes=sizes, state_subsidy=state_subsidy)
     return {**plan, "town": town, "units": float(units), "level": level, "calibrated": bool(middle), "best_kw": best,
-            "recommended_kw": rec, "roof_limits": rec < best, "state_subsidy": state_subsidy,
+            "recommended_kw": rec, "roof_limits": rec < best, "fits_use_kw": eco.recommended_size(float(use.sum()), float(p50.sum())), "state_subsidy": state_subsidy,
             "rate": soiling.prior_rate(locations()["towns"][town]["soil_class"]), "p50_per_kw": p50.tolist()}
 
 

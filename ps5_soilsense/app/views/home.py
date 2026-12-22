@@ -47,6 +47,9 @@ with right:
                f"{bigger['unpaid_kwh_p50']:,.0f} of its units would earn nothing.")
     else:
         why = f"{rec + 1} kW would cost {inr(more)} more and save {inr(extra)} more a year."
+    if rec > 1 and a["sizes"][rec - 1]["net_cost"] >= s["net_cost"]:
+        why += (f" {rec - 1} kW would cost {inr(a['sizes'][rec - 1]['net_cost'] - s['net_cost'])} more than this, "
+                "because the subsidy covers more of the larger system.")
     st.html(f'<div class="answer"><div class="big">Buy {rec} kW</div><div class="why">{why}</div></div>')
     pay = s["payback_years"]
 
@@ -109,4 +112,5 @@ with st.expander("Where these numbers come from"):
 - **Credit rule:** {t["net_metering"]["source"]}. Yearly settlement; credit stops at 90% of a year's use.
 - **Subsidy:** {t["subsidy"]["central"]["source"]}. State: {t["subsidy"]["state"]["source"]}.
 - **System price:** {t["installed_cost"]["source"]}.
+- **Our advice:** the size that leaves you with the most money after ten years, after what you pay.
 - The same units are assumed every month. What you type is not stored.""")

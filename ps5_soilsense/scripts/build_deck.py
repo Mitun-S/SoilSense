@@ -421,7 +421,7 @@ def s08_ranges(d: Deck):
     h, z = v["home_level"], v["sizing_agreement"]
     x = 7.15
     stats = [(pct(h["within_10pct_M3"], 0), f"of homes: total within 10% of the meter. Thumb rule: {pct(h['within_10pct_M0'], 0)}."),
-             (pct(z["exact_agreement"], 0), f"get the size the meter would advise. Within 1 kW: {pct(z['within_1kw'], 0)}.")]
+             (pct(z["exact_agreement"], 0), f"same size by the 90% rule as from the true meter. Within 1 kW: {pct(z['within_1kw'], 0)}.")]
     if hard:
         r = f["deep"]["rupees"]
         stats.append((f"₹{r['model']['median_abs']:.0f}", f"typical error in a month's saving. Thumb rule: ₹{r['thumb']['median_abs']:.0f}."))
@@ -452,7 +452,7 @@ def s09_new(d: Deck):
               f"Limits corrected {pct(f['clipped'])} of unseen bills"),
              ("Old bills show solar used at home", "Bills from before the panels show what a home normally uses. The change afterwards shows the solar it used itself, which no meter on the bill records.",
               facts.baseline_sentence(f)),
-             ("Size to use, not to roof", "The usual advice is the biggest system the roof can hold. Ours stops where the 90% credit cap stops paying.",
+             ("Size to use, not to roof", "The usual advice is the biggest system the roof can hold. Ours stops where a bigger one no longer pays for itself.",
               f"At 250 units, 3 kW saves {inr(h[3]['savings_inr']['p50'] - h[2]['savings_inr']['p50'])} a year more than 2 kW and costs {inr(h[3]['net_cost'] - h[2]['net_cost'])} more")]
     for i, (a, b, e) in enumerate(items):
         x = LEFT + i * 4.11

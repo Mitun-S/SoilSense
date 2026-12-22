@@ -14,6 +14,19 @@ def test_250_unit_home_gets_two_kw():
     assert a["recommended_kw"] == 2 and not a["calibrated"] and set(a["sizes"]) == {1, 2, 3}
 
 
+@pytest.mark.parametrize("units", [60, 100, 150, 200, 250, 300, 400, 700])
+def test_no_other_size_leaves_the_family_better_off(units):
+    a = advisor.advise("bhubaneswar", units)
+    kept = {k: 10 * z["savings_inr"]["p50"] - z["net_cost"] for k, z in a["sizes"].items()}
+    assert kept[a["recommended_kw"]] >= max(kept.values()) - 10
+
+
+def test_small_user_is_not_sent_to_the_dearer_smaller_system():
+    a = advisor.advise("bhubaneswar", 150)
+    assert a["fits_use_kw"] == 1 and a["recommended_kw"] == 2
+    assert a["sizes"][2]["net_cost"] < a["sizes"][1]["net_cost"] and a["sizes"][2]["savings_inr"]["p50"] > a["sizes"][1]["savings_inr"]["p50"]
+
+
 def test_small_roof_limits_the_size():
     a = advisor.advise("bhubaneswar", 400, roof_sqft=150)
     assert a["best_kw"] == 3 and a["recommended_kw"] == 1 and a["roof_limits"]

@@ -96,7 +96,7 @@ def ps5(st: dict, f: dict) -> list:
           f"this moved {pct(f['clipped'])} of validation bills."),
         p("<b>Ranges.</b> P10 and P90 come from quantile models, widened by conformal calibration for each circle (Romano et al., 2019)."),
         p(f"<b>Money.</b> Bills are recomputed on the OERC FY2026-27 slabs with yearly settlement, the 90% credit cap and both subsidies. For a 250-unit home in Bhubaneswar "
-          f"(clean panels, 2010–2024 weather), 2 kW saves {inr(s2['savings_inr']['p50'])} a year for {inr(s2['net_cost'])} net; 3 kW saves {inr(s3['savings_inr']['p50'])} for {inr(s3['net_cost'])}."),
+          f"(clean panels, 2010–2024 weather), 2 kW saves {inr(s2['savings_inr']['p50'])} a year for {inr(s2['net_cost'])} net; 3 kW saves {inr(s3['savings_inr']['p50'])} for {inr(s3['net_cost'])}. We advise the size that leaves the family with the most after ten years."),
         hd("3. Results on the sealed homes"),
         p(facts.seal_sentence(f) + " " + f"Before that we rehearsed on held-back training homes. Scores cover {v['post_install_rows']:,} bills after installation."),
     ]
@@ -112,7 +112,7 @@ def ps5(st: dict, f: dict) -> list:
     fig = RunPaths(f["mode"]).figs / "monthly_error.png"
     text = [
         p(f"<b>For a household.</b> The total since installation is within 10% of the meter for {pct(hl['within_10pct_M3'], 0)} of homes (thumb rule: {pct(hl['within_10pct_M0'], 0)}). "
-          f"The size we advise equals the one the true meter would give for {pct(z['exact_agreement'], 0)} of homes, and is within 1 kW for {pct(z['within_1kw'], 0)}."),
+          f"Sized by the 90% rule, our estimate and the true meter agree for {pct(z['exact_agreement'], 0)} of homes, and is within 1 kW for {pct(z['within_1kw'], 0)}."),
         p("<b>Which layers earn their place.</b> " + facts.baseline_sentence(f).replace("adding it", "adding the use before solar") + " " + facts.bayes_sentence(f)),
         p(f"<b>Fault alerts.</b> A home goes on watch when one bill, corrected for weather, falls 25% below its own earlier level, and on alert after two in a row. In the sealed homes "
           f"{al['homes_on_watch']} are on watch and {al['homes_flagged']} on alert; the data cannot say which are real faults. On {tw['homes']} simulated homes with {tw['faulty_homes']} planted faults, "

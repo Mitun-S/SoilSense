@@ -53,6 +53,9 @@ def main() -> int:
                     fh.write(chunk)
         print(f"  got   {f['path']} ({f['size'] / 1e6:.1f} MB)")
     data_dir = dest / a.statement
+    if a.statement != "statement_5":       # other problems must not change where this one looks for its data
+        print(f"saved to {data_dir}")
+        return 0
     if sys.platform == "win32":
         subprocess.run(["setx", "SOILSENSE_DATA", str(data_dir)], check=False, capture_output=True)
     print(f"SOILSENSE_DATA -> {data_dir} (open a new terminal to pick it up)")

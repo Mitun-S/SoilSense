@@ -151,6 +151,20 @@ def recommended_size(annual_use_kwh: float, yield_kwh_per_kwp: float) -> int:
     return int(fits[-1]) if fits else 1
 
 
+def best_value_size(monthly_use: np.ndarray, gen_per_kwp: np.ndarray, max_kw: float = 10, state_subsidy: bool = True,
+                    years: int = 10) -> int:
+    """The size that leaves the family with the most money after `years` (savings minus net cost).
+
+    recommended_size answers "how much solar can this home use?". The two differ for small users: after subsidy
+    2 kW costs less than 1 kW, so it is the better buy even though part of its output earns nothing.
+    Ten years ends before the inverter is replaced. Ties go to the smaller system."""
+    use, gen = np.asarray(monthly_use, float), np.asarray(gen_per_kwp, float)
+    sizes = [s for s in STANDARD_SIZES if s <= max_kw]
+    if not sizes:
+        return 0
+    return int(max(sizes, key=lambda k: (round(years * net_metering_year(use, gen * k).savings - net_cost(k, state_subsidy)), -k)))
+
+
 def household_plan(monthly_use: np.ndarray, gen_per_kwp_p50: np.ndarray, gen_per_kwp_p10: np.ndarray,
                    gen_per_kwp_p90: np.ndarray, sigma_home: float = 0.12, sizes=(1, 2, 3, 4, 5),
                    state_subsidy: bool = True) -> dict:
