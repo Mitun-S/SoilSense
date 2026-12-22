@@ -3,13 +3,11 @@
     python scripts/build_note.py                 # results on the challenge data (team machines)
     python scripts/build_note.py --synthetic     # same layout on the synthetic twin, marked on every page
 
-A second problem is added when ../ps4_trafolife/note_section.py exists and offers story(styles, mode).
 Prints only the page count.
 """
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import sys
 
 from reportlab.lib import colors
@@ -20,7 +18,6 @@ from reportlab.lib.units import mm
 from reportlab.platypus import (
     Image,
     KeepTogether,
-    PageBreak,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -164,26 +161,15 @@ def ps5(st: dict, f: dict) -> list:
     return out
 
 
-def ps4(st: dict, mode: str) -> list:
-    path = PKG_ROOT.parent / "ps4_trafolife" / "note_section.py"
-    if not path.exists():
-        return []
-    spec = importlib.util.spec_from_file_location("ps4_note_section", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return [PageBreak(), *mod.story(st, mode)]
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--synthetic", action="store_true")
-    ap.add_argument("--ps5-only", action="store_true", help="leave the Problem 4 part out")
     a = ap.parse_args()
     mode = "synthetic" if a.synthetic else "real"
     f, st = facts.load(mode), styles()
     out = PKG_ROOT / "build"
     out.mkdir(exist_ok=True)
-    pdf = out / ("SYNTHETIC_layout_test_note.pdf" if a.synthetic else "CodersnextDoor_Stage2_Technical_Note" + ("_PS5_only" if a.ps5_only else "") + ".pdf")
+    pdf = out / ("SYNTHETIC_layout_test_note.pdf" if a.synthetic else "CodersnextDoor_Stage2_Technical_Note.pdf")
     used: dict = {}
 
     def page(c, doc):
@@ -197,7 +183,7 @@ def main() -> int:
 
     doc = SimpleDocTemplate(str(pdf), pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=13 * mm, bottomMargin=14 * mm,
                             title="Technical note - CodersnextDoor", author="CodersnextDoor")
-    doc.build(ps5(st, f) + ([] if a.ps5_only else ps4(st, mode)), onFirstPage=page, onLaterPages=page)
+    doc.build(ps5(st, f), onFirstPage=page, onLaterPages=page)
     print(f"note: {used['pages']} pages (limit 4)")
     return 0 if used["pages"] <= 4 else 1
 

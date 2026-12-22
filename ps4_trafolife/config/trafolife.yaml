@@ -1,9 +1,0 @@
-seed: 2027
-data_env: TRAFOLIFE_DATA          # folder with train/, val/, test/, reference/ (outside the repository)
-validation: {start: "2026-04-01", end: "2026-05-31"}
-top_share: 0.10                   # crews can check about one unit in ten
-join: {min_similarity: 0.60, min_margin: 0.05}
-weather: {lat: 20.296, lon: 85.825, name: "Bhubaneswar"}     # places are masked, so one coastal-plain site stands in
-thermal: {shapes: 20, peak_grid: [0.2, 2.2, 0.1]}
-model: {origins: 6, C: [0.01, 0.03, 0.1, 0.3, 1.0], text_dims: 6}
-bootstrap: 1000

@@ -27,7 +27,7 @@ Fixed in `config/soilsense.yaml` before the run on the challenge data. On traini
 2. keep 75–85% of bills inside its P10–P90 range,
 3. stay within ±3% bias in total.
 
-If one fails, the first model stays. The first model keeps settings that were tuned on all training homes, which can only help it in this comparison.
+If one fails, the first model stays. We made two attempts. The first did not meet the rule; the second changed the model, not the rule, and both results are kept (`challenge_attempt1.json`, `challenge.json`). The first model keeps settings that were tuned on all training homes, which can only help it in this comparison.
 
 ## What we could not test
 

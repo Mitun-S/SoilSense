@@ -29,8 +29,3 @@ jobs:
         env:
           SOILSENSE_OFFLINE: "1"
         run: pytest -q
-      - name: Problem 4 tests on simulated records
-        working-directory: ps4_trafolife
-        env:
-          PYTHONPATH: src
-        run: pytest -q tests

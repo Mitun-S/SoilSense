@@ -10,8 +10,13 @@ which is the monthly error (WAPE) itself, with size and season already divided o
   second view  the same learner on G / (physics energy x kW)
   blend        non-negative weights over both views, the first model and the Bayesian inversion
   smoothing    bills of one home are pulled towards that home's own level
+  third view   randomised trees on the same unknown part, for errors that differ from the boosted ones
   5 seeds      averaged
 Blend, smoothing and ranges are chosen on out-of-fold predictions of training homes.
+
+Second attempt. The first one did not meet the rule on the challenge data. This one calibrates its ranges on ten
+folds instead of five (so the models it is calibrated on are closer to the final one), removes the remaining bias
+fully, and adds the third view. The rule itself is unchanged, and both attempts are reported.
 
 The comparison is nested: for each outer fold the challenger is tuned, blended and calibrated on the other
 homes only. The first model keeps the settings it was tuned with on all training homes, which can only
@@ -25,6 +30,7 @@ import argparse
 import hashlib
 import json
 import math
+import shutil
 from pathlib import Path
 
 import joblib
@@ -34,6 +40,7 @@ import optuna
 import pandas as pd
 from scipy import sparse
 from scipy.optimize import linprog
+from sklearn.ensemble import ExtraTreesRegressor
 
 from . import audit, clean, features, io, schema, splits
 from .bayes import BayesCalibration
@@ -41,7 +48,8 @@ from .config import RunPaths, cfg, write_parquet_atomic
 from .models import SoilSenseModel, _fit_one, _predict, _xy, fast_mode, physics_bounds, wape
 
 HOME_VIEW = ["hv_e", "hv_i", "hv_balance", "hv_proxy", "hv_e_dev", "hv_i_dev", "hv_bills"]
-COMPONENTS = ["self_use", "ratio", "first_model", "bayes"]
+COMPONENTS = ["self_use", "ratio", "random_trees", "first_model", "bayes"]
+ATTEMPT = 2
 
 
 def load_train(paths: RunPaths) -> pd.DataFrame:
@@ -125,6 +133,22 @@ class Challenger:
             out[b] = p
         return out
 
+    @staticmethod
+    def _trees() -> ExtraTreesRegressor:
+        return ExtraTreesRegressor(400, min_samples_leaf=3, max_features=0.5, n_jobs=5, random_state=cfg()["seed"])
+
+    @staticmethod
+    def _numbers(X: pd.DataFrame) -> np.ndarray:
+        """Plain numbers for the randomised trees: category codes are left out, gaps become a far-away value."""
+        return X.select_dtypes("number").fillna(-9.0).to_numpy(np.float32)
+
+    def _oof_trees(self, X, t, w, folds) -> np.ndarray:
+        N, out = self._numbers(X), np.zeros(len(t))
+        for k in np.unique(folds):
+            a, b = folds != k, folds == k
+            out[b] = self._trees().fit(N[a], t[a], sample_weight=w[a]).predict(N[b])
+        return out
+
     def _tune(self, X, d, y, e, ppk, folds) -> dict:
         def trial_fn(t: optuna.Trial) -> float:
             p = {"n_estimators": t.suggest_int("n_estimators", 150, 1200, step=50),
@@ -153,9 +177,11 @@ class Challenger:
         home = d[schema.ID].astype(str).to_numpy()
         folds = splits.consumer_folds(d)
         self.params = params or self._tune(X, d, y, e, ppk, folds)
+        folds = splits.consumer_folds(d, n_folds=10)          # finer folds for blending and ranges
         f = self.first
         comp = {"self_use": np.mean([e + self._oof(X, (y - e) / ppk, ppk, folds, self.params, seed=s) * ppk for s in range(self.seeds)], axis=0),
                 "ratio": np.mean([self._oof(X, y / ppk, ppk, folds, self.params, seed=s) * ppk for s in range(self.seeds)], axis=0),
+                "random_trees": e + self._oof_trees(X, (y - e) / ppk, ppk, folds) * ppk,
                 "first_model": f._cv_preds(d, f.cols_full, f.objective, f.params), "bayes": np.nan_to_num(d["g_bayes"].to_numpy(float))}
         P = np.column_stack([physics_bounds(d, comp[c]) for c in COMPONENTS])
         self.weights = blend_weights(P, y)
@@ -165,7 +191,7 @@ class Challenger:
         p50 = physics_bounds(d, smooth(mix, ppk, home, self.lam))
         # absolute error favours the median; if that under- or over-promises in total, scale the learned part
         gap, part = float(y.sum() - p50.sum()), float((p50 - e).clip(min=0).sum())
-        self.scale = 1.0 if abs(gap) <= 0.01 * y.sum() or part <= 0 else 1.0 + (gap - np.sign(gap) * 0.01 * y.sum()) / part
+        self.scale = 1.0 if part <= 0 else 1.0 + gap / part
         p50 = self._scaled(d, p50, e)
         # ranges: quantiles of the same unknown part, conformal step in units of physics energy, per circle
         t = (y - p50) / ppk
@@ -179,6 +205,7 @@ class Challenger:
             return joblib.Parallel(n_jobs=5, prefer="threads")(
                 joblib.delayed(lambda s: self._lgb(self.params, s).fit(X, target, sample_weight=w))(s) for s in range(self.seeds))
         self.m_self, self.m_ratio = many((y - e) / ppk, ppk), many(y / ppk, ppk)
+        self.m_trees = self._trees().fit(self._numbers(X), (y - e) / ppk, sample_weight=ppk)
         self.m_first = _fit_one(_xy(d, f.cols_full), y, home, f.objective, f.params)
         self.m_lo, self.m_hi = (self._lgb(self.params, 0, a).fit(X, t) for a in (0.10, 0.90))
         self.report.update(weights={c: round(float(w), 4) for c, w in zip(COMPONENTS, self.weights)}, smoothing=self.lam,
@@ -196,6 +223,7 @@ class Challenger:
         f = self.first
         comp = {"self_use": e + np.mean([m.predict(X) for m in self.m_self], axis=0) * ppk,
                 "ratio": np.mean([m.predict(X) for m in self.m_ratio], axis=0) * ppk,
+                "random_trees": e + self.m_trees.predict(self._numbers(X)) * ppk,
                 "first_model": _predict(self.m_first, _xy(d, f.cols_full), f.objective), "bayes": np.nan_to_num(d["g_bayes"].to_numpy(float))}
         P = np.column_stack([physics_bounds(d, comp[c]) for c in COMPONENTS])
         raw = smooth(P @ self.weights, ppk, d[schema.ID].astype(str).to_numpy(), self.lam)
@@ -300,6 +328,7 @@ def compare(train: pd.DataFrame, first: SoilSenseModel, folder: Path, trials: in
     out = decide(*(o[c].to_numpy(float) for c in ("y", "first", "second", "lo", "hi")), o["home"].to_numpy())
     out["mean_weights"] = {c: round(float(np.mean([x["weights"][c] for x in reports])), 3) for c in COMPONENTS}
     out["component_wape"] = {c: round(float(np.mean([x["oof_wape"][c] for x in reports])), 4) for c in COMPONENTS}
+    out["attempt"] = ATTEMPT
     out["settings"] = min(reports, key=lambda x: x["best_inner_wape"])["params"]
     out["rule"], out["trials"], out["stamp"] = cfg()["challenger"]["adopt_if"], n_trials, stamp
     return out
@@ -307,6 +336,9 @@ def compare(train: pd.DataFrame, first: SoilSenseModel, folder: Path, trials: in
 
 def run(paths: RunPaths, trials: int | None = None) -> dict:
     first = joblib.load(paths.artifacts / "model.joblib")
+    before, keep = paths.reports / "challenge.json", paths.reports / "challenge_attempt1.json"
+    if before.exists() and not keep.exists():
+        shutil.copy(before, keep)                      # the first attempt stays on record
     out = compare(load_train(paths), first, paths.artifacts / "challenge", trials)
     (paths.reports / "challenge.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(json.dumps({k: out[k] for k in ("first_wape", "second_wape", "share_of_resamples_better", "coverage", "bias", "adopted")}))

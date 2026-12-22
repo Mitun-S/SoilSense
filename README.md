@@ -2,8 +2,7 @@
 
 **Odisha Energy Innovation Hackathon 2027 · Team CodersnextDoor (215N-GHF0)**
 
-Main entry: **Problem 5, Rooftop Solar Adoption** (`ps5_soilsense/`, this page).
-Second entry: **Problem 4, Transformer Maintenance** (`ps4_trafolife/`, see its [README](ps4_trafolife/README.md)).
+Problem 5: **Rooftop Solar Adoption Acceleration Platform**
 
 SoilSense recovers each home's hidden solar generation from its own electricity bills and weather
 physics. It then tells a family what a rooftop system will really save, with an honest range, and
@@ -24,7 +23,6 @@ bills (import, export) ─► before/after self-use ──► bill inversion (Li
 | `ps5_soilsense/tests/` | tests that run on the synthetic twin (no challenge data) |
 | `ps5_soilsense/scripts/` | data download and the status-only runner for the challenge data |
 | `ps5_soilsense/docs/` | architecture, validation, model card, video script |
-| `ps4_trafolife/` | the Problem 4 entry, with its own README |
 | `tools/` | the leak guard (pre-commit hook and CI) |
 
 ## Install (Windows, PowerShell)

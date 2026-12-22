@@ -156,14 +156,15 @@ def challenge_sentence(f: dict) -> str:
     c = f["challenge"]
     if not c:
         return ""
+    tries = " It was our second attempt; the first did not meet the rule." if c.get("attempt", 1) > 1 else ""
     a, b, share = pct(c["first_wape"]), pct(c["second_wape"]), pct(c["share_of_resamples_better"], 0)
     if c["adopted"]:
         end = f" On the sealed homes: {pct(f['wape']['M3_v1'])} for the first, {pct(f['wape']['M3_full'])} for the second." if f["adopted"] else ""
-        return f"A second model that learns only the solar used at home cut error on training homes from {a} to {b}, better in {share} of resamples, so it replaced the first.{end}"
+        return f"A second model that learns only the solar used at home cut error on training homes from {a} to {b}, better in {share} of resamples, so it replaced the first.{tries}{end}"
     k = c["checks"]
     why = [t for t, ok in (("the gain was not certain enough", k["lower_error"]), ("its ranges were off target", k["coverage"]),
                            ("its bias was above 3%", k["bias"])) if not ok]
-    return f"We trained a second, larger model. On training homes it scored {b} against {a} for the first, but {' and '.join(why)}, so by our fixed rule we kept the first."
+    return f"We trained a second, larger model. On training homes it scored {b} against {a} for the first, but {' and '.join(why)}, so by our fixed rule we kept the first.{tries}"
 
 
 def hard_tests(f: dict) -> list[dict]:
